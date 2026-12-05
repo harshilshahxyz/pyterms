@@ -6,9 +6,11 @@
 
 The published site is these same files served as they are. It has no /api,
 so the page stays read-only there. Everything you do here only changes files
-under terms/ (and data/terms.json), which you then commit and push.
+under terms/ and images/ (and data/terms.json), which you then commit and push.
 """
+import base64
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -21,6 +23,14 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import build
 
 TRASH_DIR = os.path.join(build.ROOT, ".trash")
+IMAGES_DIR = os.path.join(build.ROOT, "images")
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+IMAGE_STARTS = {  # file extension -> how a real file of that kind begins
+    "png": (b"\x89PNG\r\n\x1a\n",),
+    "jpg": (b"\xff\xd8\xff",),
+    "gif": (b"GIF87a", b"GIF89a"),
+    "webp": (b"RIFF",),
+}
 LOCAL_ORIGIN = re.compile(r"^http://(localhost|127\.0\.0\.1)(:\d+)?$")
 LOCK = threading.Lock()
 
@@ -159,7 +169,32 @@ def delete_folder(data):
     return {}
 
 
+def upload_image(data):
+    """Save a pasted, dropped or picked image under images/ and return its path."""
+    try:
+        raw = base64.b64decode(str(data.get("data") or ""), validate=True)
+    except ValueError:
+        raise Problem("That image could not be read.")
+    if len(raw) > MAX_IMAGE_BYTES:
+        raise Problem("That image is over 5 MB. Shrink it first.")
+    kind = None
+    for extension, starts in IMAGE_STARTS.items():
+        if raw.startswith(starts) and (extension != "webp" or raw[8:12] == b"WEBP"):
+            kind = extension
+    if not kind:
+        raise Problem("Only PNG, JPG, GIF and WebP images can be added.")
+    term = str(data.get("term") or "").strip()
+    label = build.slugify(term)[:40] if term else "image"
+    # The name includes a fingerprint of the content, so the same image is only stored once.
+    name = "%s-%s.%s" % (label, hashlib.sha1(raw).hexdigest()[:8], kind)
+    os.makedirs(IMAGES_DIR, exist_ok=True)
+    with open(os.path.join(IMAGES_DIR, name), "wb") as f:
+        f.write(raw)
+    return {"path": "images/" + name}
+
+
 ACTIONS = {
+    "upload_image": upload_image,
     "create_term": create_term,
     "save_term": save_term,
     "move_term": move_term,

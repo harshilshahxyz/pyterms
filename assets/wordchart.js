@@ -22,6 +22,7 @@ const CODE_BLOCK = /```[\s\S]*?(```|$)/g;
 function prose(body, keepLinks = true) {
   return body
     .replace(CODE_BLOCK, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(WIKI_LINK, (_, ref, label) => (keepLinks ? label || ref : ' '))
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/[`*#]/g, ' ');

@@ -190,7 +190,11 @@ pre code { background: none; padding: 0; font-size: inherit; }
 button.unwritten { background: none; border: 0; border-bottom: 1px dashed var(--muted); border-radius: 0; padding: 0; }
 button.unwritten:hover { color: var(--ink); background: none; }
 
-.meta { color: var(--muted); font-size: 13px; margin-top: 16px; }
+.body figure { margin: 18px 0; }
+.body img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; }
+.body figcaption { color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+.meta { color: var(--muted); font-size: 13px; margin-top: 16px; overflow-wrap: anywhere; }
 
 .home .lead { margin-top: 8px; }
 .home h2 { margin-top: 28px; }
@@ -206,6 +210,8 @@ button.unwritten:hover { color: var(--ink); background: none; }
 .editor textarea { font: 14px/1.55 var(--mono); resize: vertical; min-height: 300px; tab-size: 4; }
 .two { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
 .hint { color: var(--muted); font-size: 13px; margin-top: -8px; }
+.image-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: -4px; }
+.image-row button { font-size: 13px; }
 .actions { display: flex; gap: 8px; align-items: center; }
 .actions .right { margin-left: auto; }
 .primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }

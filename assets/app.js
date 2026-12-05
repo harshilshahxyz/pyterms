@@ -154,6 +154,16 @@ function inline(text) {
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => held[Number(i)]);
 }
 
+// An image on its own line: ![caption](images/file.png).
+// Only files in images/ and https links are shown.
+const IMAGE_LINE = /^!\[([^\]]*)\]\(([^)\s]+)\)$/;
+
+function figure([whole, caption, src]) {
+  if (!/^images\/[\w.-]+$/.test(src) && !/^https:\/\//.test(src)) return `<p>${esc(whole)}</p>`;
+  const text = caption.trim();
+  return `<figure><img src="${esc(src)}" alt="${esc(text)}" loading="lazy">${text ? `<figcaption>${inline(text)}</figcaption>` : ''}</figure>`;
+}
+
 function renderMarkdown(source) {
   const lines = source.replace(/\r\n/g, '\n').split('\n');
   const out = [];
@@ -194,6 +204,10 @@ function renderMarkdown(source) {
     } else if (/^\s*\d+\.\s+/.test(line)) {
       flush();
       i = listOf('ol', /^\s*\d+\.\s+/, i);
+    } else if (IMAGE_LINE.test(line.trim())) {
+      flush();
+      out.push(figure(line.trim().match(IMAGE_LINE)));
+      i += 1;
     } else {
       paragraph.push(line.trim());
       i += 1;
@@ -207,7 +221,7 @@ function renderMarkdown(source) {
 // The one-line definition as plain text, for tooltips and the home list.
 function summary(term) {
   const first = term.body.split(/\n\s*\n/)[0] || '';
-  if (first.startsWith('```')) return '';
+  if (first.startsWith('```') || first.startsWith('![')) return '';
   return first
     .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2')
     .replace(/\[\[([^\]]+)\]\]/g, '$1')
@@ -536,7 +550,10 @@ function renderTerm(term) {
     row('Builds on', term.builds_on.map((ref) => refLink(ref))) +
     row('Leads to', leadsTo.map((other) => linkTo(other))) +
     row('Often confused with', term.confused_with.map((ref) => refLink(ref)));
-  const meta = term.met_in ? `First met in: ${esc(term.met_in)}` : '';
+  const metIn = /^https?:\/\/\S+$/.test(term.met_in)
+    ? `<a href="${esc(term.met_in)}" rel="noopener">${esc(term.met_in.replace(/^https?:\/\/(www\.)?/, ''))}</a>`
+    : esc(term.met_in);
+  const meta = term.met_in ? `First met in: ${metIn}` : '';
   const body = term.body.trim()
     ? renderMarkdown(term.body)
     : `<p class="muted">${state.edit ? 'No definition yet. Use Edit to write one.' : 'Not written yet.'}</p>`;
@@ -574,6 +591,11 @@ function renderEditor(term) {
       <textarea name="body" rows="16" placeholder="${esc(placeholder)}">${esc(term.body)}</textarea>
     </label>
     <p class="hint">The first paragraph is the one-line definition. Put code between \`\`\` lines and link another term with [[term]].</p>
+    <p class="hint image-row">
+      <button type="button" data-image>Add image</button>
+      <span>or paste or drop one into the box. Text inside its [ ] becomes the caption.</span>
+      <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+    </p>
     ${field('Builds on', 'builds_on', term.builds_on.join(', '), 'class, object, method')}
     ${field('Often confused with', 'confused_with', term.confused_with.join(', '))}
     ${field('Also called', 'aliases', term.aliases.join(', '))}
@@ -673,8 +695,69 @@ async function createMissing(name) {
   if (out) openEditor(out.slug);
 }
 
+const readBase64 = (file) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+
+// Save an image through serve.py, then drop ![](images/...) into the definition
+// on its own line, with the cursor inside the brackets ready for a caption.
+async function addImage(file) {
+  const area = $('.editor textarea', main);
+  if (!area || !file) return;
+  if (!/^image\/(png|jpeg|gif|webp)$/.test(file.type)) return say('Only PNG, JPG, GIF and WebP images can be added.');
+  const start = area.selectionStart;
+  const end = area.selectionEnd;
+  try {
+    const data = await readBase64(file);
+    const out = await api('upload_image', { term: $('.editor input[name="term"]', main).value, data });
+    if (!area.isConnected) return;
+    const before = area.value.slice(0, start);
+    const after = area.value.slice(end);
+    const lead = !before || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
+    const trail = after.startsWith('\n\n') ? '' : after.startsWith('\n') || !after ? '\n' : '\n\n';
+    area.setRangeText(`${lead}![](${out.path})${trail}`, start, end, 'end');
+    area.focus();
+    area.setSelectionRange(start + lead.length + 2, start + lead.length + 2);
+    state.dirty = true;
+  } catch (error) {
+    say(error.message || 'That image could not be read.');
+  }
+}
+
+const droppedImage = (files) => [...files].find((file) => file.type.startsWith('image/'));
+
+main.addEventListener('change', (event) => {
+  if (!event.target.matches('.editor input[type="file"]')) return;
+  addImage(event.target.files[0]);
+  event.target.value = '';
+});
+
+main.addEventListener('paste', (event) => {
+  const file = event.target.matches('.editor textarea') && droppedImage(event.clipboardData.files);
+  if (!file) return;
+  event.preventDefault();
+  addImage(file);
+});
+
+main.addEventListener('dragover', (event) => {
+  if (event.target.matches('.editor textarea') && event.dataTransfer.types.includes('Files')) event.preventDefault();
+});
+
+main.addEventListener('drop', (event) => {
+  const file = event.target.matches('.editor textarea') && droppedImage(event.dataTransfer.files);
+  if (!file) return;
+  event.preventDefault();
+  addImage(file);
+});
+
 main.addEventListener('click', async (event) => {
   const target = event.target;
+
+  if (target.closest('[data-image]')) return $('.editor input[type="file"]', main).click();
 
   if (target.closest('[data-edit]')) {
     state.editing = currentSlug();

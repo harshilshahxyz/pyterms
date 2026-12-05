@@ -17,11 +17,13 @@ Open http://localhost:8000. Editing is on only here, on your machine. The publis
 - Drag a term onto a folder to move it. Drop it on empty space to take it out of a folder.
 - Grey dashed terms are mentioned but not written yet. Click one to create it.
 - In the editor, Tab indents and Cmd/Ctrl+S saves.
+- Images: in the editor, click **Add image**, or paste or drop one into the definition box. It is saved in `images/` and shows where its line is. Text inside the `[ ]` is the caption.
 
 ## Where things live
 
 ```
 terms/              one .md file per term; subfolders are the sidebar folders
+images/             pictures used in definitions
 data/terms.json     built from terms/; this is what the page reads
 assets/             app.js, wordchart.js, style.css
 serve.py            local server with editing
@@ -47,6 +49,8 @@ One plain sentence that says what it is.
 ```
 
 Anything else worth knowing. Link other terms with [[term]] or [[term|other text]].
+
+![caption shown under the picture](images/constructor-1a2b3c4d.png)
 ````
 
 The first paragraph is the one-line definition. "Leads to" is worked out from other terms' `builds_on`, so you never write it.

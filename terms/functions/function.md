@@ -1,6 +1,6 @@
 ---
 term: function
-builds_on: parameter, argument, return value
+builds_on: statement, variable
 confused_with: method
 added: 2026-12-05
 ---
