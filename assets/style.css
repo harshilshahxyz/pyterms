@@ -235,6 +235,57 @@ button.unwritten:hover { color: var(--ink); background: none; }
 .wc [data-missing] { cursor: default; }
 .editing .wc [data-missing] { cursor: pointer; }
 
+/* ---------- python editor ---------- */
+
+.py { max-width: 960px; height: calc(100vh - 100px); height: calc(100dvh - 100px); min-height: 440px; display: flex; flex-direction: column; gap: 8px; }
+.py-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.py-bar h1 { font-size: 20px; margin-right: auto; }
+.py-hint, .py-label { color: var(--muted); font-size: 13px; }
+.py-label { margin-top: 4px; }
+.py button:disabled { opacity: 0.45; cursor: default; }
+.py button:disabled:hover { background: var(--bg); }
+
+.py-pane { border: 1px solid var(--line); border-radius: 4px; background: var(--bg); min-height: 0; font: 13.5px/1.55 var(--mono); }
+.py-pane:focus-within { border-color: var(--link); }
+.py-edit { flex: 3; display: flex; overflow: hidden; }
+.py-gutter {
+  flex: none;
+  min-width: 44px;
+  margin: 0;
+  padding: 10px 8px 24px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--side);
+  color: var(--muted);
+  font: inherit;
+  text-align: right;
+  overflow: hidden;
+  user-select: none;
+}
+.py-code {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 10px 12px;
+  background: transparent;
+  font: inherit;
+  white-space: pre;
+  overflow: auto;
+  resize: none;
+  tab-size: 4;
+}
+.py-code:focus-visible, .py-in:focus-visible { outline: none; }
+
+.py-shell { flex: 2; overflow: auto; padding: 10px 12px; cursor: text; }
+.py-out { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; overflow: visible; }
+.py-out .err { color: var(--danger); }
+.py-out .note, .py-out .wait { color: var(--muted); }
+.py-line { display: flex; }
+.py-prompt { flex: none; color: var(--kw); white-space: pre; }
+.py-in { flex: 1; min-width: 0; border: 0; border-radius: 0; padding: 0; background: transparent; font: inherit; }
+
 /* ---------- notice ---------- */
 
 .notice {
@@ -269,6 +320,8 @@ button.unwritten:hover { color: var(--ink); background: none; }
   .nav-open .sidebar { display: flex; }
   .side-head .brand { display: none; }
   main { padding: 24px 18px 48px; }
+  .py { height: calc(100dvh - 120px); }
+  .py-hint { display: none; }
   .two { grid-template-columns: 1fr; }
   .index li { grid-template-columns: 1fr; gap: 0; }
   .rels { grid-template-columns: 1fr; }

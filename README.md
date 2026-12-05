@@ -19,13 +19,17 @@ Open http://localhost:8000. Editing is on only here, on your machine. The publis
 - In the editor, Tab indents and Cmd/Ctrl+S saves.
 - Images: in the editor, click **Add image**, or paste or drop one into the definition box. It is saved in `images/` and shows where its line is. Text inside the `[ ]` is the caption.
 
+## Python editor
+
+The **Python editor** button opens a code box with a shell under it. The Python runs in the visitor's own browser (Pyodide, loaded from a CDN the first time), so it works on the published site too and needs an internet connection. Stop ends a program that never finishes.
+
 ## Where things live
 
 ```
 terms/              one .md file per term; subfolders are the sidebar folders
 images/             pictures used in definitions
 data/terms.json     built from terms/; this is what the page reads
-assets/             app.js, wordchart.js, style.css
+assets/             app.js, wordchart.js, pyeditor.js, pyworker.js, style.css
 serve.py            local server with editing
 build.py            rebuilds data/terms.json
 ```

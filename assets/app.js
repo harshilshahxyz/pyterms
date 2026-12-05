@@ -2,6 +2,7 @@
 // The published site is read-only: it finds no /api and never shows the edit controls.
 
 import { termWeights, wordWeights, renderWordChart } from './wordchart.js';
+import { renderPyEditor } from './pyeditor.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const main = $('#main');
@@ -9,6 +10,7 @@ const tree = $('#tree');
 const filterInput = $('#filter');
 const notice = $('#notice');
 const CHART = '_wordchart';
+const PYTHON = '_python';
 
 const state = {
   data: { folders: [], terms: [] },
@@ -322,6 +324,7 @@ function listHtml(node) {
 function renderTree() {
   const query = state.filter.trim().toLowerCase();
   $('#chart-link').classList.toggle('current', currentSlug() === CHART);
+  $('#python-link').classList.toggle('current', currentSlug() === PYTHON);
 
   if (query) {
     const names = (t) => [t.term, t.slug, ...t.aliases].map((s) => s.toLowerCase());
@@ -649,6 +652,7 @@ function renderChart() {
 function renderMain() {
   const slug = currentSlug();
   if (slug === CHART) return renderChart();
+  if (slug === PYTHON) return renderPyEditor(main);
   if (!slug) return renderHome();
   const term = state.bySlug.get(slug) || state.byAlias.get(slug);
   if (!term) return renderMissing(slug);
@@ -884,6 +888,7 @@ $('#nav-toggle').addEventListener('click', () => {
 });
 
 $('#chart-link').addEventListener('click', closeNav);
+$('#python-link').addEventListener('click', closeNav);
 
 window.addEventListener('hashchange', () => {
   const slug = currentSlug();
