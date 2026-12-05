@@ -1,0 +1,840 @@
+// pyterms: the sidebar, the definition page and, when serve.py is running, editing.
+// The published site is read-only: it finds no /api and never shows the edit controls.
+
+import { termWeights, wordWeights, renderWordChart } from './wordchart.js';
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const main = $('#main');
+const tree = $('#tree');
+const filterInput = $('#filter');
+const notice = $('#notice');
+const CHART = '_wordchart';
+
+const state = {
+  data: { folders: [], terms: [] },
+  bySlug: new Map(),
+  byAlias: new Map(),
+  edit: false,       // true only when serve.py answers
+  editing: null,     // slug open in the editor
+  dirty: false,      // the editor has unsaved changes
+  filter: '',
+  collapsed: new Set(),
+  adding: null,      // { kind: 'term' | 'folder', folder: 'path' }
+  renaming: null,    // folder path being renamed
+  focusInline: false,
+  chartMode: 'terms',
+};
+
+// ---------- small helpers ----------
+
+const esc = (text) =>
+  String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const byName = (a, b) => a.term.localeCompare(b.term, undefined, { sensitivity: 'base' });
+const hrefFor = (slug) => '#/' + encodeURIComponent(slug);
+
+// Must match slugify() in build.py.
+function slugify(name) {
+  const trimmed = String(name).trim();
+  let slug = trimmed.toLowerCase().replace(/[^a-z0-9_]+/g, '-').replace(/^-+|-+$/g, '');
+  if (!slug) {
+    slug = 'sym-' + [...trimmed].map((c) => c.codePointAt(0).toString(16).padStart(2, '0')).join('').slice(0, 40);
+  }
+  return slug;
+}
+
+// Find the term a reference points at: by name, by alias, then by simple plural.
+function resolve(ref) {
+  const slug = slugify(ref);
+  const find = (s) => state.bySlug.get(s) || state.byAlias.get(s);
+  return find(slug) || (/s$/.test(slug) && find(slug.slice(0, -1))) || (/es$/.test(slug) && find(slug.slice(0, -2))) || null;
+}
+
+function currentSlug() {
+  const raw = location.hash.replace(/^#\/?/, '');
+  try { return decodeURIComponent(raw); } catch { return raw; }
+}
+
+let noticeTimer;
+function say(message) {
+  notice.textContent = message;
+  notice.hidden = false;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => { notice.hidden = true; }, 4000);
+}
+
+// ---------- data ----------
+
+async function loadData() {
+  const res = await fetch('data/terms.json', { cache: 'no-store' });
+  if (!res.ok) throw new Error('Could not load data/terms.json. Run python3 build.py.');
+  const data = await res.json();
+  state.data = data;
+  state.bySlug = new Map(data.terms.map((t) => [t.slug, t]));
+  state.byAlias = new Map();
+  for (const term of data.terms) {
+    for (const alias of term.aliases) {
+      const slug = slugify(alias);
+      if (!state.bySlug.has(slug) && !state.byAlias.has(slug)) state.byAlias.set(slug, term);
+    }
+  }
+}
+
+async function api(action, payload = {}) {
+  let res;
+  try {
+    res = await fetch('api', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, ...payload }),
+    });
+  } catch {
+    throw new Error('Could not reach serve.py. Is it still running?');
+  }
+  let out = {};
+  try { out = await res.json(); } catch { /* not JSON */ }
+  if (!res.ok || out.error) throw new Error(out.error || 'That did not work.');
+  await loadData();
+  return out;
+}
+
+// Run an edit, then redraw. Shows the server's message if it refuses.
+async function act(action, payload) {
+  try {
+    const out = await api(action, payload);
+    afterChange();
+    return out;
+  } catch (error) {
+    say(error.message);
+    afterChange();
+    return null;
+  }
+}
+
+// ---------- markdown ----------
+
+const PY_KEYWORDS = new Set(('False None True and as assert async await break case class continue def del elif else except ' +
+  'finally for from global if import in is lambda match nonlocal not or pass raise return try while with yield').split(' '));
+
+function highlightPython(code) {
+  const token = /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|[rbfuRBFU]{0,2}"(?:\\.|[^"\\\n])*"|[rbfuRBFU]{0,2}'(?:\\.|[^'\\\n])*')|(\b\d[\d_]*(?:\.\d+)?\b)|([A-Za-z_]\w*)/g;
+  let out = '';
+  let last = 0;
+  let previous = '';
+  let m;
+  while ((m = token.exec(code))) {
+    out += esc(code.slice(last, m.index));
+    const text = m[0];
+    if (m[1]) out += `<span class="c">${esc(text)}</span>`;
+    else if (m[2]) out += `<span class="s">${esc(text)}</span>`;
+    else if (m[3]) out += `<span class="n">${text}</span>`;
+    else if (PY_KEYWORDS.has(text)) out += `<span class="k">${text}</span>`;
+    else if (previous === 'def' || previous === 'class') out += `<span class="f">${text}</span>`;
+    else out += text;
+    previous = m[4] ? text : '';
+    last = token.lastIndex;
+  }
+  return out + esc(code.slice(last));
+}
+
+function codeBlock(code, lang) {
+  const plain = lang && !/^(py|python)$/i.test(lang);
+  return `<pre><code>${plain ? esc(code) : highlightPython(code)}</code></pre>`;
+}
+
+// Inline marks: `code`, [[term]], [[term|label]], [text](url), **bold**, *italic*.
+function inline(text) {
+  const held = [];
+  const hold = (html) => `\u0000${held.push(html) - 1}\u0000`;
+  let s = text.replace(/`([^`]+)`/g, (_, code) => hold(`<code>${esc(code)}</code>`));
+  s = s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, ref, label) => hold(refLink(ref.trim(), (label || ref).trim())));
+  s = esc(s);
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" rel="noopener">$1</a>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => held[Number(i)]);
+}
+
+function renderMarkdown(source) {
+  const lines = source.replace(/\r\n/g, '\n').split('\n');
+  const out = [];
+  let paragraph = [];
+  const flush = () => {
+    if (paragraph.length) out.push(`<p>${inline(paragraph.join(' '))}</p>`);
+    paragraph = [];
+  };
+  const listOf = (tag, pattern, start) => {
+    const items = [];
+    let i = start;
+    while (i < lines.length && pattern.test(lines[i])) items.push(lines[i++].replace(pattern, ''));
+    out.push(`<${tag}>${items.map((item) => `<li>${inline(item)}</li>`).join('')}</${tag}>`);
+    return i;
+  };
+
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    const fence = line.match(/^```\s*(\w*)\s*$/);
+    if (fence) {
+      flush();
+      const code = [];
+      i += 1;
+      while (i < lines.length && !/^```\s*$/.test(lines[i])) code.push(lines[i++]);
+      i += 1;
+      out.push(codeBlock(code.join('\n'), fence[1]));
+    } else if (/^\s*$/.test(line)) {
+      flush();
+      i += 1;
+    } else if (/^#{1,3}\s+/.test(line)) {
+      flush();
+      out.push(`<h3>${inline(line.replace(/^#{1,3}\s+/, ''))}</h3>`);
+      i += 1;
+    } else if (/^\s*[-*]\s+/.test(line)) {
+      flush();
+      i = listOf('ul', /^\s*[-*]\s+/, i);
+    } else if (/^\s*\d+\.\s+/.test(line)) {
+      flush();
+      i = listOf('ol', /^\s*\d+\.\s+/, i);
+    } else {
+      paragraph.push(line.trim());
+      i += 1;
+    }
+  }
+  flush();
+  if (out[0] && out[0].startsWith('<p>')) out[0] = '<p class="lead">' + out[0].slice(3);
+  return out.join('\n');
+}
+
+// The one-line definition as plain text, for tooltips and the home list.
+function summary(term) {
+  const first = term.body.split(/\n\s*\n/)[0] || '';
+  if (first.startsWith('```')) return '';
+  return first
+    .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2')
+    .replace(/\[\[([^\]]+)\]\]/g, '$1')
+    .replace(/[`*]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function linkTo(term, label = term.term) {
+  return `<a class="term-link" href="${hrefFor(term.slug)}" title="${esc(summary(term))}">${esc(label)}</a>`;
+}
+
+// A reference to a term by name. Terms that are not written yet show dashed;
+// while editing, clicking one creates it.
+function refLink(ref, label = ref) {
+  const term = resolve(ref);
+  if (term) return linkTo(term, label);
+  if (state.edit) {
+    return `<button type="button" class="unwritten" data-missing="${esc(ref)}" title="Not written yet. Click to add it.">${esc(label)}</button>`;
+  }
+  return `<span class="unwritten" title="Not written yet">${esc(label)}</span>`;
+}
+
+// ---------- sidebar ----------
+
+function loadCollapsed() {
+  try { state.collapsed = new Set(JSON.parse(localStorage.getItem('pyterms.collapsed') || '[]')); } catch { /* fine */ }
+}
+
+function saveCollapsed() {
+  try { localStorage.setItem('pyterms.collapsed', JSON.stringify([...state.collapsed])); } catch { /* fine */ }
+}
+
+function buildTree() {
+  const root = { name: '', path: '', folders: new Map(), terms: [] };
+  const nodeFor = (path) => {
+    let node = root;
+    if (!path) return node;
+    let walked = '';
+    for (const part of path.split('/')) {
+      walked = walked ? `${walked}/${part}` : part;
+      if (!node.folders.has(part)) node.folders.set(part, { name: part, path: walked, folders: new Map(), terms: [] });
+      node = node.folders.get(part);
+    }
+    return node;
+  };
+  state.data.folders.forEach(nodeFor);
+  for (const term of state.data.terms) nodeFor(term.folder).terms.push(term);
+  return root;
+}
+
+const countTerms = (node) => node.terms.length + [...node.folders.values()].reduce((n, f) => n + countTerms(f), 0);
+
+function termHtml(term, showFolder = false) {
+  const current = term.slug === currentSlug();
+  return `<li><a class="row term-row${current ? ' current' : ''}" href="${hrefFor(term.slug)}" data-slug="${esc(term.slug)}"` +
+    `${state.edit ? ' draggable="true"' : ''}${current ? ' aria-current="page"' : ''}>${esc(term.term)}` +
+    `${showFolder && term.folder ? `<span class="where">${esc(term.folder)}</span>` : ''}</a></li>`;
+}
+
+function addRowHtml() {
+  const label = state.adding.kind === 'term' ? 'New term' : 'New folder';
+  return `<li class="add-row"><input class="inline-input" data-new="${state.adding.kind}" placeholder="${label}, then Enter" aria-label="${label}" autocomplete="off" spellcheck="false"></li>`;
+}
+
+function folderHtml(folder) {
+  const count = countTerms(folder);
+  if (!state.edit && count === 0) return '';
+  const open = !state.collapsed.has(folder.path);
+  const path = esc(folder.path);
+  const name = esc(folder.name);
+  const renaming = state.renaming === folder.path;
+  const label = renaming
+    ? `<input class="inline-input" data-rename="${path}" value="${name}" aria-label="Rename folder" autocomplete="off" spellcheck="false">`
+    : `<span class="folder-name">${name}</span><span class="count">${count}</span>`;
+  const empty = count === 0 && folder.folders.size === 0;
+  const tools = state.edit && !renaming
+    ? `<span class="tools">
+        <button type="button" data-add-here="${path}" title="New term in ${name}" aria-label="New term in ${name}">+</button>
+        <button type="button" data-rename-folder="${path}" title="Rename folder" aria-label="Rename ${name}">&#9998;</button>
+        ${empty ? `<button type="button" data-delete-folder="${path}" title="Delete empty folder" aria-label="Delete ${name}">&times;</button>` : ''}
+      </span>`
+    : '';
+  const inside = open ? `<ul>${listHtml(folder) || '<li class="tree-note">Empty</li>'}</ul>` : '';
+  return `<li class="folder${open ? ' open' : ''}" data-drop="${path}">
+    <div class="row folder-row" data-toggle="${path}" role="button" tabindex="0" aria-expanded="${open}">
+      <span class="twist" aria-hidden="true"></span>${label}${tools}
+    </div>${inside}</li>`;
+}
+
+function listHtml(node) {
+  const folders = [...node.folders.values()].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  const terms = [...node.terms].sort(byName);
+  const adding = state.adding && state.adding.folder === node.path ? addRowHtml() : '';
+  return adding + folders.map(folderHtml).join('') + terms.map((t) => termHtml(t)).join('');
+}
+
+function renderTree() {
+  const query = state.filter.trim().toLowerCase();
+  $('#chart-link').classList.toggle('current', currentSlug() === CHART);
+
+  if (query) {
+    const names = (t) => [t.term, t.slug, ...t.aliases].map((s) => s.toLowerCase());
+    const rank = (t) => (names(t).some((s) => s.startsWith(query)) ? 0 : 1);
+    const hits = state.data.terms
+      .filter((t) => names(t).some((s) => s.includes(query)))
+      .sort((a, b) => rank(a) - rank(b) || byName(a, b));
+    tree.innerHTML = hits.length
+      ? `<ul class="tree">${hits.map((t) => termHtml(t, true)).join('')}</ul>`
+      : '<p class="tree-note">No terms match.</p>';
+    return;
+  }
+
+  const html = listHtml(buildTree());
+  tree.innerHTML = `<ul class="tree" data-drop="">${html || '<li class="tree-note">No terms yet.</li>'}</ul>`;
+
+  if (state.focusInline) {
+    state.focusInline = false;
+    const input = $('.inline-input', tree);
+    if (input) {
+      input.focus();
+      input.select();
+    }
+  }
+}
+
+function toggleFolder(path) {
+  if (state.collapsed.has(path)) state.collapsed.delete(path);
+  else state.collapsed.add(path);
+  saveCollapsed();
+  renderTree();
+}
+
+function expandTo(path) {
+  let walked = '';
+  for (const part of path.split('/').filter(Boolean)) {
+    walked = walked ? `${walked}/${part}` : part;
+    state.collapsed.delete(walked);
+  }
+}
+
+function startAdding(kind, folder) {
+  state.renaming = null;
+  state.adding = { kind, folder };
+  state.filter = '';
+  filterInput.value = '';
+  expandTo(folder);
+  state.focusInline = true;
+  renderTree();
+}
+
+async function finishAdding(name) {
+  const { kind, folder } = state.adding;
+  state.adding = null;
+  if (!name) return renderTree();
+  if (kind === 'folder') {
+    const out = await act('create_folder', { name, parent: folder });
+    if (out) expandTo(out.folder);
+    return renderTree();
+  }
+  const out = await act('create_term', { name, folder });
+  if (out) openEditor(out.slug);
+}
+
+tree.addEventListener('click', async (event) => {
+  const target = event.target;
+  const addHere = target.closest('[data-add-here]');
+  if (addHere) return startAdding('term', addHere.dataset.addHere);
+
+  const rename = target.closest('[data-rename-folder]');
+  if (rename) {
+    state.adding = null;
+    state.renaming = rename.dataset.renameFolder;
+    state.focusInline = true;
+    return renderTree();
+  }
+
+  const remove = target.closest('[data-delete-folder]');
+  if (remove) return act('delete_folder', { path: remove.dataset.deleteFolder });
+
+  if (target.closest('.inline-input')) return;
+  const row = target.closest('[data-toggle]');
+  if (row) toggleFolder(row.dataset.toggle);
+  if (target.closest('.term-row')) closeNav();
+});
+
+tree.addEventListener('keydown', async (event) => {
+  const input = event.target.closest('.inline-input');
+  if (input) {
+    if (event.key === 'Escape') {
+      state.adding = null;
+      state.renaming = null;
+      renderTree();
+    }
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    const value = input.value.trim();
+    if (input.dataset.new) return finishAdding(value);
+    const path = state.renaming;
+    state.renaming = null;
+    if (!value || value === path.split('/').pop()) return renderTree();
+    const wasOpen = !state.collapsed.has(path);
+    const out = await act('rename_folder', { path, name: value });
+    if (out && wasOpen) expandTo(out.folder);
+    return renderTree();
+  }
+  const row = event.target.closest('[data-toggle]');
+  if (row && event.target === row && (event.key === 'Enter' || event.key === ' ')) {
+    event.preventDefault();
+    toggleFolder(row.dataset.toggle);
+  }
+});
+
+// Clicking away from a half-typed name cancels it.
+tree.addEventListener('focusout', (event) => {
+  if (!event.target.classList || !event.target.classList.contains('inline-input')) return;
+  setTimeout(() => {
+    const active = document.activeElement;
+    if ((state.adding || state.renaming) && !(active && active.classList.contains('inline-input'))) {
+      state.adding = null;
+      state.renaming = null;
+      renderTree();
+    }
+  }, 0);
+});
+
+// Drag a term onto a folder (or onto empty space for no folder) to move it.
+const DRAG_TYPE = 'text/pyterms-slug';
+const clearDrop = () => tree.querySelectorAll('.drop').forEach((el) => el.classList.remove('drop'));
+
+tree.addEventListener('dragstart', (event) => {
+  const row = event.target.closest && event.target.closest('.term-row');
+  if (!row || !state.edit) return;
+  event.dataTransfer.setData(DRAG_TYPE, row.dataset.slug);
+  event.dataTransfer.effectAllowed = 'move';
+});
+
+tree.addEventListener('dragover', (event) => {
+  if (!state.edit || !event.dataTransfer.types.includes(DRAG_TYPE)) return;
+  const target = event.target.closest('[data-drop]');
+  if (!target) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'move';
+  if (!target.classList.contains('drop')) {
+    clearDrop();
+    target.classList.add('drop');
+  }
+});
+
+tree.addEventListener('dragleave', (event) => {
+  if (!tree.contains(event.relatedTarget)) clearDrop();
+});
+tree.addEventListener('dragend', clearDrop);
+
+tree.addEventListener('drop', async (event) => {
+  const target = event.target.closest('[data-drop]');
+  const slug = event.dataTransfer.getData(DRAG_TYPE);
+  clearDrop();
+  if (!target || !slug) return;
+  event.preventDefault();
+  const folder = target.dataset.drop;
+  const term = state.bySlug.get(slug);
+  if (!term || term.folder === folder) return;
+  expandTo(folder);
+  await act('move_term', { slug, folder });
+});
+
+$('#add-bar').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-add]');
+  if (button) startAdding(button.dataset.add, '');
+});
+
+filterInput.addEventListener('input', () => {
+  state.filter = filterInput.value;
+  state.adding = null;
+  state.renaming = null;
+  renderTree();
+});
+
+filterInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    const first = $('.term-row', tree);
+    if (first && state.filter.trim()) {
+      location.hash = first.getAttribute('href');
+      closeNav();
+    }
+  }
+  if (event.key === 'Escape') {
+    filterInput.value = '';
+    state.filter = '';
+    renderTree();
+  }
+});
+
+// ---------- main panel ----------
+
+function renderHome() {
+  document.title = 'pyterms';
+  const terms = state.data.terms;
+  const recent = [...terms]
+    .sort((a, b) => (b.added || '').localeCompare(a.added || '') || byName(a, b))
+    .slice(0, 15);
+  main.innerHTML = `<section class="home">
+    <h1>pyterms</h1>
+    <p class="lead">A plain dictionary of Python and computer science terms.</p>
+    <p class="meta">${terms.length} ${terms.length === 1 ? 'term' : 'terms'}</p>
+    ${recent.length ? `<h2>Recently added</h2>
+    <ul class="index">${recent.map((t) => `<li>${linkTo(t)}<span>${esc(summary(t))}</span></li>`).join('')}</ul>` : ''}
+  </section>`;
+}
+
+function renderMissing(slug) {
+  document.title = 'pyterms';
+  main.innerHTML = `<section>
+    <h1>${esc(slug)}</h1>
+    <p class="meta">There is no entry for this yet.</p>
+    ${state.edit ? `<p class="meta"><button type="button" data-missing="${esc(slug)}">Add it</button></p>` : ''}
+  </section>`;
+}
+
+function renderTerm(term) {
+  document.title = `${term.term} · pyterms`;
+  const leadsTo = state.data.terms.filter((other) => other !== term && other.builds_on.some((ref) => resolve(ref) === term)).sort(byName);
+  const row = (label, items) => (items.length ? `<dt>${label}</dt><dd>${items.join(', ')}</dd>` : '');
+  const rels =
+    row('Builds on', term.builds_on.map((ref) => refLink(ref))) +
+    row('Leads to', leadsTo.map((other) => linkTo(other))) +
+    row('Often confused with', term.confused_with.map((ref) => refLink(ref)));
+  const meta = term.met_in ? `First met in: ${esc(term.met_in)}` : '';
+  const body = term.body.trim()
+    ? renderMarkdown(term.body)
+    : `<p class="muted">${state.edit ? 'No definition yet. Use Edit to write one.' : 'Not written yet.'}</p>`;
+
+  main.innerHTML = `<article class="entry">
+    ${term.folder ? `<p class="crumb">${esc(term.folder.split('/').join(' / '))}</p>` : ''}
+    <div class="entry-head">
+      <h1>${esc(term.term)}</h1>
+      ${state.edit ? '<button type="button" data-edit>Edit</button>' : ''}
+    </div>
+    ${term.aliases.length ? `<p class="aka">Also called ${term.aliases.map(esc).join(', ')}</p>` : ''}
+    <div class="body">${body}</div>
+    ${rels ? `<dl class="rels">${rels}</dl>` : ''}
+    ${meta ? `<p class="meta">${meta}</p>` : ''}
+  </article>`;
+}
+
+const folderOptions = (selected) =>
+  ['', ...state.data.folders]
+    .map((f) => `<option value="${esc(f)}"${f === selected ? ' selected' : ''}>${f ? esc(f) : 'No folder'}</option>`)
+    .join('');
+
+function renderEditor(term) {
+  document.title = `Editing ${term.term} · pyterms`;
+  const field = (label, name, value, placeholder = '') =>
+    `<label>${label}<input name="${name}" value="${esc(value)}" placeholder="${esc(placeholder)}" autocomplete="off"></label>`;
+  const placeholder = 'One plain sentence that says what it is.\n\n```python\n# the smallest example that shows it\n```\n\nAnything else worth knowing.';
+
+  main.innerHTML = `<form class="editor" data-slug="${esc(term.slug)}">
+    <div class="two">
+      ${field('Term', 'term', term.term)}
+      <label>Folder<select name="folder">${folderOptions(term.folder)}</select></label>
+    </div>
+    <label>Definition
+      <textarea name="body" rows="16" placeholder="${esc(placeholder)}">${esc(term.body)}</textarea>
+    </label>
+    <p class="hint">The first paragraph is the one-line definition. Put code between \`\`\` lines and link another term with [[term]].</p>
+    ${field('Builds on', 'builds_on', term.builds_on.join(', '), 'class, object, method')}
+    ${field('Often confused with', 'confused_with', term.confused_with.join(', '))}
+    ${field('Also called', 'aliases', term.aliases.join(', '))}
+    ${field('First met in', 'met_in', term.met_in)}
+    <div class="actions">
+      <button type="submit" class="primary">Save</button>
+      <button type="button" data-cancel>Cancel</button>
+      <button type="button" class="danger right" data-delete>Delete</button>
+    </div>
+  </form>`;
+  $(term.body.trim() ? 'input[name="term"]' : 'textarea', main).focus();
+}
+
+function renderChart() {
+  document.title = 'Word chart · pyterms';
+  const mode = state.chartMode;
+  main.innerHTML = `<section class="chart">
+    <div class="entry-head">
+      <h1>Word chart</h1>
+      <div class="seg" role="group" aria-label="What to chart">
+        <button type="button" data-chart="terms" aria-pressed="${mode === 'terms'}">Terms</button>
+        <button type="button" data-chart="words" aria-pressed="${mode === 'words'}">All words</button>
+      </div>
+    </div>
+    <p class="meta" id="chart-note"></p>
+    <div id="chart" class="wc"></div>
+  </section>`;
+
+  const terms = state.data.terms;
+  let words;
+  if (mode === 'terms') {
+    words = termWeights(terms, resolve, slugify).map((w) => ({
+      text: w.text,
+      weight: w.weight,
+      href: w.slug ? hrefFor(w.slug) : null,
+      muted: !w.slug,
+      missing: w.slug ? null : w.text,
+      title: w.slug ? `${w.text}: used ${w.weight - 1} ${w.weight === 2 ? 'time' : 'times'} in other entries` : `${w.text}: not written yet`,
+    }));
+    $('#chart-note').textContent = 'Every term in the dictionary. Bigger means other entries use it more. Grey terms are mentioned but not written yet.';
+  } else {
+    words = wordWeights(terms).map((w) => {
+      const term = resolve(w.text);
+      return { ...w, href: term ? hrefFor(term.slug) : null, title: `${w.text}: ${w.weight}` };
+    });
+    $('#chart-note').textContent = 'The most used words across all the definitions.';
+  }
+  renderWordChart($('#chart'), words);
+}
+
+function renderMain() {
+  const slug = currentSlug();
+  if (slug === CHART) return renderChart();
+  if (!slug) return renderHome();
+  const term = state.bySlug.get(slug) || state.byAlias.get(slug);
+  if (!term) return renderMissing(slug);
+  if (state.edit && state.editing === term.slug) return renderEditor(term);
+  return renderTerm(term);
+}
+
+function render() {
+  renderTree();
+  renderMain();
+}
+
+// After an edit made from the sidebar: redraw, but never wipe an open editor.
+function afterChange() {
+  renderTree();
+  const form = $('.editor', main);
+  if (form && state.editing) {
+    const select = $('select[name="folder"]', form);
+    const term = state.bySlug.get(state.editing);
+    select.innerHTML = folderOptions(state.data.folders.includes(select.value) ? select.value : term ? term.folder : '');
+  } else {
+    renderMain();
+  }
+}
+
+function go(slug) {
+  if (currentSlug() === slug) render();
+  else location.hash = hrefFor(slug);
+}
+
+function openEditor(slug) {
+  if (state.editing && state.dirty && state.editing !== slug) {
+    say('Added. Save or cancel your current edits to open it.');
+    return afterChange();
+  }
+  state.editing = slug;
+  state.dirty = false;
+  go(slug);
+}
+
+async function createMissing(name) {
+  const here = state.bySlug.get(currentSlug());
+  const out = await act('create_term', { name, folder: here ? here.folder : '' });
+  if (out) openEditor(out.slug);
+}
+
+main.addEventListener('click', async (event) => {
+  const target = event.target;
+
+  if (target.closest('[data-edit]')) {
+    state.editing = currentSlug();
+    state.dirty = false;
+    return renderMain();
+  }
+
+  if (target.closest('[data-cancel]')) {
+    state.editing = null;
+    state.dirty = false;
+    return renderMain();
+  }
+
+  const remove = target.closest('[data-delete]');
+  if (remove) {
+    if (!remove.dataset.armed) {
+      remove.dataset.armed = '1';
+      remove.textContent = 'Click again to delete';
+      setTimeout(() => {
+        if (remove.isConnected) {
+          delete remove.dataset.armed;
+          remove.textContent = 'Delete';
+        }
+      }, 4000);
+      return;
+    }
+    const slug = $('.editor', main).dataset.slug;
+    state.editing = null;
+    state.dirty = false;
+    try {
+      await api('delete_term', { slug });
+      say('Deleted. The file was moved to .trash/.');
+      go('');
+    } catch (error) {
+      say(error.message);
+    }
+    return;
+  }
+
+  const chart = target.closest('[data-chart]');
+  if (chart) {
+    state.chartMode = chart.dataset.chart;
+    return renderMain();
+  }
+
+  const missing = target.closest('[data-missing]');
+  if (missing && state.edit) createMissing(missing.dataset.missing);
+});
+
+main.addEventListener('submit', async (event) => {
+  const form = event.target.closest('.editor');
+  if (!form) return;
+  event.preventDefault();
+  const fields = new FormData(form);
+  const payload = { slug: form.dataset.slug };
+  for (const key of ['term', 'folder', 'body', 'builds_on', 'confused_with', 'aliases', 'met_in']) {
+    payload[key] = fields.get(key) || '';
+  }
+  try {
+    const out = await api('save_term', payload);
+    state.editing = null;
+    state.dirty = false;
+    say('Saved.');
+    go(out.slug);
+  } catch (error) {
+    say(error.message);
+  }
+});
+
+main.addEventListener('input', (event) => {
+  if (event.target.closest('.editor')) state.dirty = true;
+});
+
+document.addEventListener('keydown', (event) => {
+  const typing = event.target.matches && event.target.matches('input, textarea, select');
+
+  // Tab indents inside the definition box, since it holds Python.
+  if (event.key === 'Tab' && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey &&
+      event.target.matches && event.target.matches('.editor textarea')) {
+    event.preventDefault();
+    event.target.setRangeText('    ', event.target.selectionStart, event.target.selectionEnd, 'end');
+    state.dirty = true;
+  }
+
+  // Cmd/Ctrl+S or Cmd/Ctrl+Enter saves.
+  if ((event.metaKey || event.ctrlKey) && (event.key === 's' || event.key === 'Enter')) {
+    const form = $('.editor', main);
+    if (form) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  }
+
+  // "/" jumps to the filter.
+  if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey) {
+    event.preventDefault();
+    openNav();
+    filterInput.focus();
+  }
+});
+
+window.addEventListener('beforeunload', (event) => {
+  if (state.dirty) {
+    event.preventDefault();
+    event.returnValue = '';
+  }
+});
+
+// ---------- navigation ----------
+
+function openNav() {
+  document.body.classList.add('nav-open');
+  $('#nav-toggle').setAttribute('aria-expanded', 'true');
+}
+
+function closeNav() {
+  document.body.classList.remove('nav-open');
+  $('#nav-toggle').setAttribute('aria-expanded', 'false');
+}
+
+$('#nav-toggle').addEventListener('click', () => {
+  if (document.body.classList.contains('nav-open')) closeNav();
+  else openNav();
+});
+
+$('#chart-link').addEventListener('click', closeNav);
+
+window.addEventListener('hashchange', () => {
+  const slug = currentSlug();
+  if (state.editing && slug !== state.editing) {
+    if (state.dirty) {
+      history.replaceState(null, '', hrefFor(state.editing));
+      say('Save or cancel your edits first.');
+      return;
+    }
+    state.editing = null;
+  }
+  render();
+  main.scrollTop = 0;
+});
+
+async function start() {
+  loadCollapsed();
+  try {
+    const res = await fetch('api/status', { cache: 'no-store' });
+    state.edit = res.ok && (await res.json()).edit === true;
+  } catch {
+    state.edit = false;
+  }
+  document.body.classList.toggle('editing', state.edit);
+  $('#add-bar').hidden = !state.edit;
+  $('#mode').hidden = !state.edit;
+
+  try {
+    await loadData();
+  } catch (error) {
+    main.innerHTML = `<p class="muted">${esc(error.message)}</p>`;
+    return;
+  }
+  render();
+}
+
+start();

@@ -1,0 +1,60 @@
+# pyterms
+
+A plain dictionary of Python and computer science terms. Published at pyterms.com.
+
+## Run it
+
+```
+python3 serve.py
+```
+
+Open http://localhost:8000. Editing is on only here, on your machine. The published site is the same files with no server behind them, so it is read-only.
+
+## Add and organize
+
+- **+ Term** / **+ Folder** at the bottom of the sidebar. Type a name, press Enter.
+- Hover a folder for **+** (new term inside it), rename, and delete (empty folders only).
+- Drag a term onto a folder to move it. Drop it on empty space to take it out of a folder.
+- Grey dashed terms are mentioned but not written yet. Click one to create it.
+- In the editor, Tab indents and Cmd/Ctrl+S saves.
+
+## Where things live
+
+```
+terms/              one .md file per term; subfolders are the sidebar folders
+data/terms.json     built from terms/; this is what the page reads
+assets/             app.js, wordchart.js, style.css
+serve.py            local server with editing
+build.py            rebuilds data/terms.json
+```
+
+A term file:
+
+````
+---
+term: constructor
+aliases: initializer
+builds_on: class, object, method
+confused_with: __new__
+met_in: where you ran into it
+added: 2026-12-05
+---
+
+One plain sentence that says what it is.
+
+```python
+# the smallest example that shows it
+```
+
+Anything else worth knowing. Link other terms with [[term]] or [[term|other text]].
+````
+
+The first paragraph is the one-line definition. "Leads to" is worked out from other terms' `builds_on`, so you never write it.
+
+You can also create, move or edit these files by hand. The local site picks the changes up on the next page load.
+
+## Publish
+
+Commit and push everything, including `data/terms.json`. If you edited files by hand with the server off, run `python3 build.py` first.
+
+`CNAME` and `.nojekyll` are there for GitHub Pages (serve from the repository root). Other static hosts ignore them.

@@ -1,0 +1,78 @@
+{
+ "folders": [
+  "classes",
+  "functions",
+  "oop",
+  "types"
+ ],
+ "terms": [
+  {
+   "added": "2026-12-05",
+   "aliases": [
+    "type casting",
+    "typecasting"
+   ],
+   "body": "Turning a [[value]] of one [[type]] into the matching value of another type, such as the text `\"42\"` into the number `42`.\n\n```python\nage = int(\"42\")          # str -> int     42\nprice = float(\"9.99\")    # str -> float   9.99\nlabel = str(7)           # int -> str     \"7\"\nletters = list(\"abc\")    # str -> list    ['a', 'b', 'c']\n\nint(\"forty\")             # ValueError: that text is not a number\n```\n\nYou cast by calling the target type like a [[function]]: `int(...)`, `float(...)`, `str(...)`, `bool(...)`. The original value is left alone and a new one comes back.\n\nPython never reinterprets a value in place the way C does, so \"casting\" here really means *type conversion*: building a new object of the other type. When Python converts for you without being asked, as in `1 + 2.5`, that is called *coercion*.",
+   "builds_on": [
+    "type",
+    "value",
+    "function"
+   ],
+   "confused_with": [
+    "type conversion",
+    "coercion"
+   ],
+   "folder": "types",
+   "met_in": "",
+   "slug": "casting",
+   "term": "casting"
+  },
+  {
+   "added": "2026-12-05",
+   "aliases": [
+    "initializer"
+   ],
+   "body": "The method that runs automatically when you create an [[object]] from a [[class]], giving the new object its starting values.\n\n```python\nclass Dog:\n    def __init__(self, name):\n        self.name = name      # runs once for each new Dog\n\nrex = Dog(\"Rex\")              # calling the class runs the constructor\nprint(rex.name)               # Rex\n```\n\nIn Python the constructor is the [[method]] named `__init__`. You never call it by name: writing `Dog(\"Rex\")` builds the object, then hands it to `__init__` as `self` along with the [[argument|arguments]] you gave.\n\nStrictly speaking, `__new__` creates the object and `__init__` only fills it in, but in everyday use \"constructor\" means `__init__`.",
+   "builds_on": [
+    "class",
+    "object",
+    "method"
+   ],
+   "confused_with": [
+    "__new__"
+   ],
+   "folder": "classes",
+   "met_in": "",
+   "slug": "constructor",
+   "term": "constructor"
+  },
+  {
+   "added": "2026-12-05",
+   "aliases": [],
+   "body": "A named block of code that you write once and then run whenever you need it by calling its name.\n\n```python\ndef area(width, height):      # define it: width and height are parameters\n    return width * height     # hand a result back to the caller\n\nprint(area(3, 4))             # call it: 3 and 4 are arguments, prints 12\n```\n\n`def` creates the function, and nothing inside it runs until it is called with parentheses. The inputs it expects are its [[parameter|parameters]], the actual values you pass in are [[argument|arguments]], and what it hands back is its [[return value]]. A function with no `return` gives back `None`.\n\nA [[method]] is a function that belongs to an [[object]] and is called through it, as in `name.upper()`.",
+   "builds_on": [
+    "parameter",
+    "argument",
+    "return value"
+   ],
+   "confused_with": [
+    "method"
+   ],
+   "folder": "functions",
+   "met_in": "",
+   "slug": "function",
+   "term": "function"
+  },
+  {
+   "added": "2026-12-05",
+   "aliases": [],
+   "body": "",
+   "builds_on": [],
+   "confused_with": [],
+   "folder": "functions",
+   "met_in": "",
+   "slug": "parameter",
+   "term": "parameter"
+  }
+ ]
+}
