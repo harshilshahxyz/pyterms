@@ -200,6 +200,17 @@
   },
   {
    "added": "2026-12-05",
+   "aliases": [],
+   "body": "",
+   "builds_on": [],
+   "confused_with": [],
+   "folder": "basics",
+   "met_in": "",
+   "slug": "docstring",
+   "term": "docstring"
+  },
+  {
+   "added": "2026-12-05",
    "aliases": [
     "error"
    ],

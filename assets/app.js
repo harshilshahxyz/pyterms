@@ -1,8 +1,13 @@
 // pyterms: the sidebar, the definition page and, when serve.py is running, editing.
 // The published site is read-only: it finds no /api and never shows the edit controls.
 
-import { termWeights, wordWeights, renderWordChart } from './wordchart.js';
-import { renderPyEditor } from './pyeditor.js';
+// Every file under assets/ is loaded with the same ?v= stamp as this one. build.py changes
+// the stamp whenever a file there changes, so a browser never mixes old and new files.
+const VERSION = new URL(import.meta.url).search;
+const [{ termWeights, wordWeights, renderWordChart }, { renderPyEditor }] = await Promise.all([
+  import('./wordchart.js' + VERSION),
+  import('./pyeditor.js' + VERSION),
+]);
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const main = $('#main');
@@ -321,10 +326,35 @@ function listHtml(node) {
   return adding + folders.map(folderHtml).join('') + terms.map((t) => termHtml(t)).join('');
 }
 
+// The small button beside the filter: closes every folder, or opens them all when none is open.
+const FOLD_ICON = {
+  collapse: '<path d="M4.5 2.5 8 6l3.5-3.5M4.5 13.5 8 10l3.5 3.5"/>',
+  expand: '<path d="M4.5 6 8 2.5 11.5 6M4.5 10 8 13.5 11.5 10"/>',
+};
+const anyFolderOpen = () => state.data.folders.some((folder) => !state.collapsed.has(folder));
+
+function paintFoldButton() {
+  const button = $('#fold-all');
+  if (!button) return;
+  const open = anyFolderOpen();
+  const label = open ? 'Collapse all folders' : 'Expand all folders';
+  button.hidden = state.data.folders.length === 0;
+  button.title = label;
+  button.setAttribute('aria-label', label);
+  button.innerHTML = `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${open ? FOLD_ICON.collapse : FOLD_ICON.expand}</svg>`;
+}
+
+$('#fold-all')?.addEventListener('click', () => {
+  state.collapsed = anyFolderOpen() ? new Set(state.data.folders) : new Set();
+  saveCollapsed();
+  renderTree();
+});
+
 function renderTree() {
   const query = state.filter.trim().toLowerCase();
   $('#chart-link').classList.toggle('current', currentSlug() === CHART);
-  $('#python-link').classList.toggle('current', currentSlug() === PYTHON);
+  $('#python-link')?.classList.toggle('current', currentSlug() === PYTHON);
+  paintFoldButton();
 
   if (query) {
     const names = (t) => [t.term, t.slug, ...t.aliases].map((s) => s.toLowerCase());
@@ -646,7 +676,10 @@ function renderChart() {
     });
     $('#chart-note').textContent = 'The most used words across all the definitions.';
   }
-  renderWordChart($('#chart'), words);
+  // Words are placed by measuring them, so draw again once the site font has arrived.
+  const draw = () => $('#chart') && state.chartMode === mode && renderWordChart($('#chart'), words);
+  draw();
+  if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(draw);
 }
 
 function renderMain() {
@@ -888,7 +921,7 @@ $('#nav-toggle').addEventListener('click', () => {
 });
 
 $('#chart-link').addEventListener('click', closeNav);
-$('#python-link').addEventListener('click', closeNav);
+$('#python-link')?.addEventListener('click', closeNav);
 
 window.addEventListener('hashchange', () => {
   const slug = currentSlug();

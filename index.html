@@ -7,7 +7,10 @@
   <meta name="description" content="A plain dictionary of Python and computer science terms.">
   <link rel="canonical" href="https://pyterms.com/">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&family=Space+Grotesk:wght@400..700&display=swap">
+  <link rel="stylesheet" href="assets/style.css?v=bbdc0247">
 </head>
 <body>
   <header class="topbar">
@@ -18,7 +21,10 @@
   <aside id="sidebar" class="sidebar">
     <div class="side-head">
       <a class="brand" href="#/">pyterms</a>
-      <input id="filter" type="search" placeholder="Find a term" aria-label="Find a term" autocomplete="off" spellcheck="false">
+      <div class="find-row">
+        <input id="filter" type="search" placeholder="Find a term" aria-label="Find a term" autocomplete="off" spellcheck="false">
+        <button id="fold-all" class="icon-button" type="button" aria-label="Collapse all folders" title="Collapse all folders"></button>
+      </div>
     </div>
 
     <nav id="tree" class="tree-wrap" aria-label="Terms"></nav>
@@ -39,6 +45,6 @@
 
   <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="assets/app.js"></script>
+  <script type="module" src="assets/app.js?v=bbdc0247"></script>
 </body>
 </html>

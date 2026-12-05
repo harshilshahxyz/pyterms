@@ -89,7 +89,8 @@ function boot() {
   note('Loading Python…\n', 'wait');
   let worker;
   try {
-    worker = new Worker(new URL('./pyworker.js', import.meta.url), { type: 'module' });
+    // Same ?v= stamp as this file, so a new version of the worker is never served from an old cache.
+    worker = new Worker(new URL('./pyworker.js' + new URL(import.meta.url).search, import.meta.url), { type: 'module' });
   } catch {
     return failed();
   }
@@ -244,6 +245,32 @@ function shellKeys(event) {
   }
 }
 
+// Save the code box as a .py file. Chrome and Edge show a real "Save as" window;
+// other browsers download main.py to the usual downloads folder.
+async function save() {
+  const text = state.code.endsWith('\n') ? state.code : state.code + '\n';
+  if (window.showSaveFilePicker) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: 'main.py',
+        types: [{ description: 'Python file', accept: { 'text/x-python': ['.py'] } }],
+      });
+      const file = await handle.createWritable();
+      await file.write(text);
+      await file.close();
+      return note(`Saved ${handle.name}\n`);
+    } catch (error) {
+      if (error.name === 'AbortError') return; // the window was closed without saving
+    }
+  }
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([text], { type: 'text/x-python' }));
+  link.download = 'main.py';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  note('Downloaded main.py\n');
+}
+
 // ---------- the page ----------
 
 export function renderPyEditor(main) {
@@ -251,12 +278,13 @@ export function renderPyEditor(main) {
   if (state.code === null) state.code = saved() ?? START;
 
   main.innerHTML = `<section class="py">
-    <div class="py-bar">
-      <h1>Python editor</h1>
-      <span class="py-hint">Cmd/Ctrl + Enter runs</span>
+    <h1>Python editor</h1>
+    <div class="py-side">
       <button type="button" class="primary" data-py="run">Run</button>
       <button type="button" data-py="stop" disabled>Stop</button>
       <button type="button" data-py="clear">Clear shell</button>
+      <button type="button" data-py="save">Save as .py</button>
+      <span class="py-hint">Cmd/Ctrl + Enter runs</span>
     </div>
     <div class="py-pane py-edit">
       <pre class="py-gutter" aria-hidden="true"></pre>
@@ -293,6 +321,7 @@ export function renderPyEditor(main) {
   view.input.addEventListener('keydown', shellKeys);
   view.run.addEventListener('click', run);
   view.stop.addEventListener('click', stop);
+  find('[data-py="save"]').addEventListener('click', save);
   find('[data-py="clear"]').addEventListener('click', () => {
     state.parts = [];
     state.size = 0;

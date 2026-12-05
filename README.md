@@ -65,4 +65,6 @@ You can also create, move or edit these files by hand. The local site picks the 
 
 Commit and push everything, including `data/terms.json`. If you edited files by hand with the server off, run `python3 build.py` first.
 
+`build.py` also stamps `index.html` with a `?v=` code that changes whenever a file in `assets/` changes. That makes visitors' browsers fetch the new scripts and styles straight away instead of using older saved copies.
+
 `CNAME` and `.nojekyll` are there for GitHub Pages (serve from the repository root). Other static hosts ignore them.

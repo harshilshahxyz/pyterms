@@ -6,6 +6,7 @@
 serve.py runs this for you every time the page loads or you save something,
 so you only need it by hand after editing files while the server is off.
 """
+import hashlib
 import json
 import os
 import re
@@ -14,6 +15,8 @@ import sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 TERMS_DIR = os.path.join(ROOT, "terms")
 DATA_FILE = os.path.join(ROOT, "data", "terms.json")
+ASSETS_DIR = os.path.join(ROOT, "assets")
+INDEX_FILE = os.path.join(ROOT, "index.html")
 
 LIST_FIELDS = ("aliases", "builds_on", "confused_with")
 TEXT_FIELDS = ("met_in", "added")
@@ -108,8 +111,33 @@ def scan():
     return sorted(folders), terms, paths, warnings
 
 
+def stamp_assets():
+    """Write a fingerprint of assets/ into index.html as ?v=... on the script and stylesheet.
+
+    Browsers keep copies of those files for a while. When any of them changes, the stamp
+    changes too, so the page asks for the new files instead of mixing old and new ones.
+    """
+    if not os.path.isdir(ASSETS_DIR) or not os.path.exists(INDEX_FILE):
+        return
+    digest = hashlib.sha1()
+    for name in sorted(os.listdir(ASSETS_DIR)):
+        path = os.path.join(ASSETS_DIR, name)
+        if os.path.isfile(path) and not name.startswith("."):
+            digest.update(name.encode("utf-8"))
+            with open(path, "rb") as f:
+                digest.update(f.read())
+    version = digest.hexdigest()[:8]
+    with open(INDEX_FILE, encoding="utf-8", newline="") as f:
+        html = f.read()
+    stamped = re.sub(r'(assets/[\w.-]+\.(?:js|css))(?:\?v=\w*)?"', r'\g<1>?v=%s"' % version, html)
+    if stamped != html:
+        with open(INDEX_FILE, "w", encoding="utf-8", newline="") as f:
+            f.write(stamped)
+
+
 def build():
     """Write data/terms.json (only when something changed). Returns the term count."""
+    stamp_assets()
     os.makedirs(TERMS_DIR, exist_ok=True)
     os.makedirs(os.path.dirname(DATA_FILE), exist_ok=True)
     folders, terms, _, warnings = scan()
