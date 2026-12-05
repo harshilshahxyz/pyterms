@@ -171,6 +171,17 @@
   },
   {
    "added": "2026-12-05",
+   "aliases": [],
+   "body": "a way of writing code where you describe what result you want instead of spelling out how the computer should get there step by step",
+   "builds_on": [],
+   "confused_with": [],
+   "folder": "data structures",
+   "met_in": "",
+   "slug": "declarative",
+   "term": "declarative"
+  },
+  {
+   "added": "2026-12-05",
    "aliases": [
     "dict"
    ],
@@ -182,7 +193,7 @@
     "list",
     "set"
    ],
-   "folder": "data structures",
+   "folder": "control flow",
    "met_in": "",
    "slug": "dictionary",
    "term": "dictionary"
@@ -197,7 +208,7 @@
    "confused_with": [
     "syntax error"
    ],
-   "folder": "control flow",
+   "folder": "basics",
    "met_in": "",
    "slug": "exception",
    "term": "exception"
