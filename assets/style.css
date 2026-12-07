@@ -392,28 +392,37 @@ main > .mm { max-width: none; }
 .mm-tools button { font-size: 14px; }
 .mm-tools button:disabled { opacity: 0.45; cursor: default; }
 .mm-tools button:disabled:hover { background: var(--bg); }
+.mm-tools [aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.mm-shapes { display: inline-flex; gap: 4px; }
+.mm-shape-btn { width: 34px; padding: 4px 0; font-size: 16px !important; line-height: 1.2; }
 .mm-zoom { min-width: 60px; font-variant-numeric: tabular-nums; }
 .mm-sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+
+.mm-body { flex: 1; min-height: 0; display: flex; gap: 12px; }
 .mm-canvas {
   position: relative;
   flex: 1;
-  min-height: 0;
+  min-width: 0;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 4px;
   background-color: var(--side);
   background-image: radial-gradient(var(--line) 1px, transparent 1px);
   background-size: 22px 22px;
-  cursor: grab;
+  cursor: default;
   touch-action: none;
   user-select: none;
 }
 .mm-canvas:focus { outline: none; }
 .mm-canvas:focus-visible { border-color: var(--accent); }
+.mm-canvas.panning { cursor: grab; }
 .mm-canvas.grabbing { cursor: grabbing; }
 .mm-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .mm-lines { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
-.mm-lines path { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+.mm-lines path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.mm-lines .mm-preview { stroke-dasharray: 6 5; opacity: 0.7; }
+.mm-box { position: absolute; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); pointer-events: none; }
+
 .mm-node {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -421,21 +430,35 @@ main > .mm { max-width: none; }
   align-items: center;
   gap: 6px;
   max-width: 260px;
-  padding: 5px 12px;
+  padding: 6px 14px;
   background: var(--bg);
-  border: 1.5px solid var(--branch, var(--line));
+  border: 1.5px solid var(--ink);
   border-radius: 6px;
   font-size: 15px;
   line-height: 1.35;
   white-space: nowrap;
   cursor: pointer;
 }
-.mm-node.root { padding: 10px 20px; font-size: 20px; font-weight: 650; border: 2px solid var(--ink); }
+.mm-node.root { padding: 10px 22px; font-size: 20px; font-weight: 650; border-width: 2.5px; }
+.mm-node.shape-rect { border-radius: 0; }
+.mm-node.shape-circle { border-radius: 50%; padding: 16px 28px; }
+.mm-node.shape-diamond, .mm-node.shape-star { background: none; border-color: transparent; }
+.mm-node.shape-diamond { padding: 22px 40px; }
+.mm-node.shape-star { padding: 34px 46px 30px; }
+.mm-node.root.shape-diamond { padding: 30px 50px; }
+.mm-node.root.shape-star { padding: 44px 58px 38px; }
+.mm-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: -1; }
+.mm-shape polygon { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.mm-node.root .mm-shape polygon { stroke-width: 2.5; }
+.mm-node { isolation: isolate; }
 .mm-node.selected { box-shadow: 0 0 0 3px var(--accent); }
+.mm-node.selected.shape-diamond, .mm-node.selected.shape-star { box-shadow: none; }
+.mm-node.selected .mm-shape polygon { stroke: var(--accent); stroke-width: 3; }
+.mm-node.drop { box-shadow: 0 0 0 3px var(--accent); }
 .mm-text { overflow: hidden; text-overflow: ellipsis; min-width: 1ch; outline: none; }
 .mm-text[contenteditable] { overflow: visible; text-overflow: clip; cursor: text; user-select: text; white-space: pre; }
+.mm-has-note { font-size: 12px; color: var(--muted); }
 .mm-term { text-decoration: none; font-size: 13px; color: var(--link); }
-.mm-hint { color: var(--muted); font-size: 12px; }
 .mm-dot {
   position: absolute;
   top: 50%;
@@ -444,7 +467,7 @@ main > .mm { max-width: none; }
   height: 14px;
   margin-top: -7px;
   border-radius: 50%;
-  background: var(--branch, var(--ink));
+  background: var(--ink);
   border: 2px solid var(--bg);
   cursor: crosshair;
   opacity: 0;
@@ -453,6 +476,15 @@ main > .mm { max-width: none; }
 .mm-dot.left { right: auto; left: -8px; }
 .mm-node:hover .mm-dot, .mm-node.selected .mm-dot { opacity: 1; }
 .mm-dot:hover { transform: scale(1.3); }
-.mm-node.drop { box-shadow: 0 0 0 3px var(--branch, var(--accent)); }
-.mm-lines .mm-preview { stroke-dasharray: 6 5; opacity: 0.8; }
 @media (hover: none) { .mm-dot { opacity: 1; } }
+
+.mm-notes { display: none; width: 300px; flex: none; flex-direction: column; gap: 8px; }
+.notes-open .mm-notes { display: flex; }
+.mm-notes-for { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mm-note { flex: 1; resize: none; font: 14px/1.55 var(--sans); padding: 10px 12px; }
+.mm-note:disabled { background: var(--side); }
+.mm-hint { color: var(--muted); font-size: 12px; }
+@media (max-width: 900px) {
+  .mm-body { flex-direction: column; }
+  .mm-notes { width: auto; height: 180px; }
+}
