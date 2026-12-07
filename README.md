@@ -2,6 +2,14 @@
 
 A plain dictionary of Python and computer science terms. Published at pyterms.com.
 
+I'm learning Python from scratch, and every term I run into goes in here, in my own words, with a small example.
+
+![A term page: the definition, a code example and linked terms](docs/screenshots/term-page.png)
+
+![The editor, where terms are written and saved locally](docs/screenshots/editor.png)
+
+![The built-in Python editor, running code in the browser](docs/screenshots/python-editor.png)
+
 ## Run it
 
 ```
