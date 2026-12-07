@@ -6,791 +6,334 @@
   "functions",
   "modules",
   "oop",
+  "primitive types",
   "running code",
-  "types"
+  "syntax"
  ],
  "terms": [
   {
-   "added": "2026-12-05",
+   "added": "2026-12-07",
    "aliases": [],
-   "body": "A [[value]] you pass to a [[function]] when you call it.\n\n```python\ndef power(base, exponent):\n    return base ** exponent\n\nprint(power(2, 3))                  # 8   matched by position\nprint(power(exponent=3, base=2))    # 8   matched by name\n```\n\nArguments are matched to the function's [[parameter|parameters]] in order, or by name when you write `name=value`. The parameter is the name in the definition; the argument is the actual value in the call.",
-   "builds_on": [
-    "function"
-   ],
-   "confused_with": [
-    "parameter"
-   ],
-   "folder": "functions",
-   "met_in": "",
-   "slug": "argument",
-   "term": "argument"
-  },
-  {
-   "added": "2026-12-05",
-   "aliases": [],
-   "body": "Giving a name to a [[value]] with a single `=`.\n\n```python\nx = 5               # assignment: x now refers to 5\ny = x * 2           # the right side is worked out first, then named\nprint(x == 5)       # True. Two equals signs ask a question instead\n```\n\nRead `=` as \"becomes\" or \"now refers to\", not \"equals\". The right-hand side is always worked out first, which is why `x = x + 1` makes sense. Asking whether two things are equal is `==`.",
-   "builds_on": [
-    "value"
-   ],
-   "confused_with": [
-    "equality"
-   ],
+   "body": "assert is a Python keyword used to check whether a condition is true.\n\nIf the condition is True, the program continues.\nIf the condition is False, Python raises an AssertionError, with your message if you gave one.\n\n```python\nx = 3\nassert x > 5, \"x must be greater than 5\"   # AssertionError: x must be greater than 5\n```",
+   "builds_on": [],
+   "confused_with": [],
    "folder": "basics",
    "met_in": "",
-   "slug": "assignment",
-   "term": "assignment"
+   "slug": "assert",
+   "term": "assert"
   },
   {
-   "added": "2026-12-05",
-   "aliases": [],
-   "body": "A [[value]] that belongs to an [[object]], reached with a dot.\n\n```python\nclass Dog:\n    def __init__(self, name, age):\n        self.name = name        # set two attributes\n        self.age = age\n\nrex = Dog(\"Rex\", 3)\nprint(rex.name)             # Rex\nrex.age = 4                 # attributes can be changed\nprint(rex.age)              # 4\n```\n\nAttributes are the data an object carries around. A [[method]] is also reached with a dot, but it is something the object can do, so it is followed by parentheses.",
-   "builds_on": [
-    "object"
-   ],
-   "confused_with": [
-    "method",
-    "variable"
-   ],
-   "folder": "oop",
-   "met_in": "",
-   "slug": "attribute",
-   "term": "attribute"
-  },
-  {
-   "added": "2026-12-05",
+   "added": "2026-12-07",
    "aliases": [
     "bool"
    ],
-   "body": "A [[value]] that is either `True` or `False`.\n\n```python\nage = 20\nprint(age >= 18)                # True   comparisons produce booleans\nprint(age >= 18 and age < 21)   # True\nprint(not True)                 # False\nprint(bool(\"\"), bool(\"hi\"))     # False True\n```\n\nBooleans are what an [[if statement]] and a [[while loop]] test. Other values can stand in for them: `0`, `\"\"`, empty collections and [[None]] count as false, and almost everything else counts as true.",
+   "body": "A value that is either True or False (capital T and F). Comparisons give you booleans.\n\n```python\n5 > 3          # True\ntype(True)     # <class 'bool'>\nTrue + True    # 2\n```\n\nbool is a kind of int in Python: True counts as 1 and False as 0.",
    "builds_on": [
     "data type"
    ],
    "confused_with": [],
-   "folder": "types",
-   "met_in": "",
+   "folder": "primitive types",
+   "met_in": "W3Schools: Python Data Types",
    "slug": "boolean",
    "term": "boolean"
   },
   {
-   "added": "2026-12-05",
-   "aliases": [
-    "type casting",
-    "typecasting"
-   ],
-   "body": "Turning a [[value]] of one [[type]] into the matching value of another type, such as the text `\"42\"` into the number `42`.\n\n```python\nage = int(\"42\")          # str -> int     42\nprice = float(\"9.99\")    # str -> float   9.99\nlabel = str(7)           # int -> str     \"7\"\nletters = list(\"abc\")    # str -> list    ['a', 'b', 'c']\n\nint(\"forty\")             # ValueError: that text is not a number\n```\n\nYou cast by calling the target type like a [[function]]: `int(...)`, `float(...)`, `str(...)`, `bool(...)`. The original value is left alone and a new one comes back.\n\nPython never reinterprets a value in place the way C does, so \"casting\" here really means *type conversion*: building a new object of the other type. When Python converts for you without being asked, as in `1 + 2.5`, that is called *coercion*.",
+   "added": "2026-12-06",
+   "aliases": [],
+   "body": "Lower-level instructions that Python makes from your [[source code]] before running it. Python does not run your .py file directly: the [[compiler]] turns it into bytecode, and the [[pvm]] executes that.\n\nPython saves the bytecode of imported files as .pyc files in a `__pycache__` folder (this project has one), so the next run can skip compiling.\n\n```python\nimport dis\ndis.dis(\"x = 10\")   # prints the bytecode for one line\n```",
    "builds_on": [
-    "type",
-    "value",
-    "function"
-   ],
-   "confused_with": [
-    "type conversion",
-    "coercion"
-   ],
-   "folder": "types",
-   "met_in": "",
-   "slug": "casting",
-   "term": "casting"
-  },
-  {
-   "added": "2026-12-05",
-   "aliases": [
-    "execute permission"
-   ],
-   "body": "The [[terminal]] command that marks a file as allowed to be run as a program.\n\n```bash\nchmod +x hello.py     # add (+) the execute (x) permission\n./hello.py            # now the file can be run directly\n```\n\n`chmod` stands for \"change mode\". On macOS and Linux every file carries read, write and execute permissions, and a new [[script]] starts out without the execute one. Running `./hello.py` works only when the file has both this permission and a [[shebang]] line naming the [[interpreter]].\n\nRunning `python3 hello.py` never needs it, because there the program being executed is `python3` and your file is only its input.",
-   "builds_on": [
-    "script",
-    "shebang",
-    "terminal"
+    "source code",
+    "compiler"
    ],
    "confused_with": [],
-   "folder": "running code",
+   "folder": "basics",
    "met_in": "",
-   "slug": "chmod-x",
-   "term": "chmod +x"
+   "slug": "bytecode",
+   "term": "bytecode"
   },
   {
-   "added": "2026-12-05",
+   "added": "2026-12-06",
    "aliases": [],
-   "body": "A blueprint for making [[object|objects]]: it says what data each one holds and what it can do.\n\n```python\nclass Dog:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        return self.name + \" says woof\"\n\nrex = Dog(\"Rex\")            # make an object from the class\nprint(rex.speak())          # Rex says woof\n```\n\nThe class is written once, and you can make as many objects from it as you like, each with its own data. Every [[data type]] in Python, including `int` and `str`, is a class.",
-   "builds_on": [],
-   "confused_with": [
-    "object"
+   "body": "The part of Python that parses your [[source code]] and compiles it into [[bytecode]]. In standard Python it is built into the [[interpreter]]: you never run it yourself, it happens every time you run a script.\n\nBytecode is an intermediate, platform-independent form that the [[pvm]] can execute.\n\n![](images/compiler-51e0fed1.jpg)",
+   "builds_on": [
+    "source code"
    ],
-   "folder": "oop",
-   "met_in": "",
-   "slug": "class",
-   "term": "class"
-  },
-  {
-   "added": "2026-12-05",
-   "aliases": [],
-   "body": "A note in the code for people to read. Python ignores everything from `#` to the end of the line.\n\n```python\n# work out the price with tax\nprice = 20 * 1.08   # 8% sales tax\nprint(price)\n```\n\nGood comments explain why the code does something, since the code itself already shows what it does.",
-   "builds_on": [],
    "confused_with": [
-    "docstring"
+    "interpreter"
    ],
    "folder": "basics",
    "met_in": "",
-   "slug": "comment",
-   "term": "comment"
+   "slug": "compiler",
+   "term": "compiler"
   },
   {
-   "added": "2026-12-05",
+   "added": "2026-12-07",
    "aliases": [
-    "initializer"
+    "type",
+    "data types"
    ],
-   "body": "The method that runs automatically when you create an [[object]] from a [[class]], giving the new object its starting values.\n\n```python\nclass Dog:\n    def __init__(self, name):\n        self.name = name      # runs once for each new Dog\n\nrex = Dog(\"Rex\")              # calling the class runs the constructor\nprint(rex.name)               # Rex\n```\n\nIn Python the constructor is the [[method]] named `__init__`. You never call it by name: writing `Dog(\"Rex\")` builds the object, then hands it to `__init__` as `self` along with the [[argument|arguments]] you gave.\n\nStrictly speaking, `__new__` creates the object and `__init__` only fills it in, but in everyday use \"constructor\" means `__init__`.",
-   "builds_on": [
-    "class",
-    "object",
-    "method"
-   ],
-   "confused_with": [
-    "__new__"
-   ],
-   "folder": "oop",
-   "met_in": "",
-   "slug": "constructor",
-   "term": "constructor"
-  },
-  {
-   "added": "2026-12-05",
-   "aliases": [
-    "type"
-   ],
-   "body": "The kind of [[value]] something is. It decides what you can do with the value, and `type()` tells you which kind a value is.\n\n```python\nprint(type(\"hello\"))    # <class 'str'>\nprint(type(7))          # <class 'int'>\nprint(type(3.14))       # <class 'float'>\n```\n\nPython's main built-in types:\n\n- [[string|str]]: text in quotes, such as `\"hello\"`\n- [[integer|int]]: a whole number, such as `7`\n- [[float]]: a number with a decimal point, such as `3.14`\n- [[boolean|bool]]: `True` or `False`\n- [[list]]: an ordered collection you can change, `[1, 2, 3]`\n- [[tuple]]: an ordered collection you can't change, `(1, 2, 3)`\n- [[dictionary|dict]]: key–value pairs, `{\"a\": 1}`\n- [[set]]: unique values with no order, `{1, 2, 3}`\n- [[range]]: a sequence of numbers made on demand, `range(5)`\n- [[None]]: \"no value\"",
-   "builds_on": [
-    "value"
-   ],
+   "body": "The kind of value something is. It decides what you can do with it: you can add two numbers, but not a number and a string.\n\nThe main built-in types: [[string]], [[integer]], [[float]], [[boolean]], [[list]], [[tuple]], [[dictionary]], [[set]], [[range]] and [[None]].\n\n```python\ntype(3.14)     # <class 'float'>\n\"5\" + 5        # TypeError: can't add a str and an int\n```",
+   "builds_on": [],
    "confused_with": [],
-   "folder": "types",
-   "met_in": "https://www.w3schools.com/python/python_datatypes.asp",
+   "folder": "basics",
+   "met_in": "W3Schools: Python Data Types",
    "slug": "data-type",
    "term": "data type"
   },
   {
-   "added": "2026-12-05",
-   "aliases": [],
-   "body": "a way of writing code where you describe what result you want instead of spelling out how the computer should get there step by step",
-   "builds_on": [],
-   "confused_with": [],
-   "folder": "data structures",
-   "met_in": "",
-   "slug": "declarative",
-   "term": "declarative"
-  },
-  {
-   "added": "2026-12-05",
+   "added": "2026-12-07",
    "aliases": [
     "dict"
    ],
-   "body": "A collection that stores [[value|values]] under keys, so you look things up by name instead of by position.\n\n```python\nages = {\"Ada\": 36, \"Alan\": 41}\nprint(ages[\"Ada\"])          # 36\nages[\"Grace\"] = 85          # add a new key\nprint(\"Alan\" in ages)       # True   \"in\" checks the keys\nfor name, age in ages.items():\n    print(name, age)\n```\n\nEach key appears once and maps to one value. Asking for a key that is not there raises a `KeyError`; `ages.get(\"Bob\")` returns [[None]] instead.",
+   "body": "Key–value pairs: you look up a value by its key, like a word in a dictionary. Keys are unique.\n\n```python\nages = {\"ana\": 20, \"raj\": 22}\nages[\"ana\"]         # 20\nages[\"kim\"] = 19    # adds a new pair\n```\n\nLooking up a key is fast no matter how big the dictionary gets.",
    "builds_on": [
     "data type"
    ],
-   "confused_with": [
-    "list",
-    "set"
-   ],
-   "folder": "control flow",
-   "met_in": "",
+   "confused_with": [],
+   "folder": "data structures",
+   "met_in": "W3Schools: Python Data Types",
    "slug": "dictionary",
    "term": "dictionary"
   },
   {
-   "added": "2026-12-05",
+   "added": "2026-12-07",
    "aliases": [],
-   "body": "",
-   "builds_on": [],
+   "body": "Python works out a variable's type from the value it holds, while the program runs. You never declare types, and the same name can hold different types over time.\n\n```python\nx = 10       # int\nx = \"ten\"    # now a str\n```",
+   "builds_on": [
+    "variables",
+    "data type"
+   ],
    "confused_with": [],
    "folder": "basics",
-   "met_in": "",
-   "slug": "docstring",
-   "term": "docstring"
+   "met_in": "W3Schools: Python Data Types",
+   "slug": "dynamic-typing",
+   "term": "dynamic typing"
   },
   {
-   "added": "2026-12-05",
-   "aliases": [
-    "error"
-   ],
-   "body": "Python's signal that something went wrong while the program was running.\n\n```python\ntry:\n    number = int(\"forty\")       # cannot be turned into a number\nexcept ValueError:\n    print(\"That is not a number\")\n```\n\nWhen an exception is raised, Python stops what it was doing and looks for an `except` block that handles that kind of problem. If there is none, the program ends and prints a traceback showing where it happened. Common ones are `ValueError`, `TypeError`, `KeyError`, `IndexError` and `ZeroDivisionError`.",
-   "builds_on": [],
-   "confused_with": [
-    "syntax error"
-   ],
-   "folder": "basics",
-   "met_in": "",
-   "slug": "exception",
-   "term": "exception"
-  },
-  {
-   "added": "2026-12-05",
+   "added": "2026-12-07",
    "aliases": [],
-   "body": "Any piece of code that produces a [[value]].\n\n```python\n3 + 4               # an expression: its value is 7\nlen(\"hello\")        # an expression: its value is 5\ntotal = 3 + 4       # a statement that contains the expression 3 + 4\n```\n\nIf you could write it on the right-hand side of an `=`, it is an expression. Expressions nest inside bigger ones, as in `(3 + 4) * len(\"hi\")`.",
-   "builds_on": [
-    "value",
-    "operator"
-   ],
-   "confused_with": [
-    "statement"
-   ],
-   "folder": "basics",
-   "met_in": "",
-   "slug": "expression",
-   "term": "expression"
-  },
-  {
-   "added": "2026-12-05",
-   "aliases": [
-    "floating point number"
-   ],
-   "body": "A number with a decimal point, such as `3.14` or `2.0`.\n\n```python\nprint(7 / 2)                 # 3.5\nprint(0.1 + 0.2)             # 0.30000000000000004\nprint(round(0.1 + 0.2, 2))   # 0.3\n```\n\nFloats are stored in binary with limited precision, so some decimals cannot be held exactly. That is why `0.1 + 0.2` comes out very slightly off. Avoid comparing floats with `==` when they come from arithmetic; round them or check that they are close.",
+   "body": "A number with a decimal point, such as 3.14.\n\nFloats are stored in binary, so some decimals can't be stored exactly:\n\n```python\n0.1 + 0.2    # 0.30000000000000004\n```",
    "builds_on": [
     "data type"
    ],
    "confused_with": [
     "integer"
    ],
-   "folder": "types",
-   "met_in": "",
+   "folder": "primitive types",
+   "met_in": "W3Schools: Python Data Types",
    "slug": "float",
    "term": "float"
   },
   {
-   "added": "2026-12-05",
+   "added": "2026-12-07",
    "aliases": [],
-   "body": "A [[loop]] that runs once for each item in a collection.\n\n```python\nfor fruit in [\"apple\", \"banana\", \"cherry\"]:\n    print(fruit)\n\nfor n in range(3):          # 0, 1, 2\n    print(n)\n```\n\nThe [[variable]] after `for` takes each item in turn. Anything you can loop over this way is called an [[iterable]]: a [[list]], a [[string]], a [[dictionary]], a [[range]]. Use a for loop when you know what you are going through, and a [[while loop]] when you only know when to stop.",
-   "builds_on": [
-    "loop",
-    "iterable"
-   ],
-   "confused_with": [
-    "while loop"
-   ],
-   "folder": "control flow",
-   "met_in": "",
-   "slug": "for-loop",
-   "term": "for loop"
-  },
-  {
-   "added": "2026-12-05",
-   "aliases": [],
-   "body": "A named block of code that you write once and then run whenever you need it by calling its name.\n\n```python\ndef area(width, height):      # define it: width and height are parameters\n    return width * height     # hand a result back to the caller\n\nprint(area(3, 4))             # call it: 3 and 4 are arguments, prints 12\n```\n\n`def` creates the function, and nothing inside it runs until it is called with parentheses. The inputs it expects are its [[parameter|parameters]], the actual values you pass in are [[argument|arguments]], and what it hands back is its [[return value]]. A function with no `return` gives back `None`.\n\nA [[method]] is a function that belongs to an [[object]] and is called through it, as in `name.upper()`.",
-   "builds_on": [
-    "statement",
-    "variable"
-   ],
-   "confused_with": [
-    "method"
-   ],
-   "folder": "functions",
-   "met_in": "",
-   "slug": "function",
-   "term": "function"
-  },
-  {
-   "added": "2026-12-05",
-   "aliases": [
-    "conditional"
-   ],
-   "body": "Code that runs only when a condition is true.\n\n```python\nage = 16\nif age >= 18:\n    print(\"adult\")\nelif age >= 13:\n    print(\"teen\")       # this one runs\nelse:\n    print(\"child\")\n```\n\nPython checks the conditions from the top, runs the first block whose condition is true and skips the rest. `elif` and `else` are optional. The condition can be any [[expression]] that reads as a [[boolean]].",
-   "builds_on": [
-    "boolean",
-    "indentation"
-   ],
+   "body": "The spaces at the start of a line. Python uses them to group lines into blocks: lines indented by the same amount belong to the same block. A colon (:) after if, for, while or def starts a block, and the block ends when the indentation goes back.\n\n```python\nif x > 5:\n    print(\"big\")       # inside the if\n    print(\"really\")    # still inside\nprint(\"done\")          # outside: always runs\n```\n\nUse 4 spaces. Mixing tabs and spaces gives an IndentationError.",
+   "builds_on": [],
    "confused_with": [],
-   "folder": "control flow",
-   "met_in": "",
-   "slug": "if-statement",
-   "term": "if statement"
-  },
-  {
-   "added": "2026-12-05",
-   "aliases": [],
-   "body": "The [[statement]] that makes the code in a [[module]] available in your file.\n\n```python\nimport math\nfrom random import randint      # take one name out of a module\nimport datetime as dt           # give a module a shorter name\n\nprint(math.floor(2.7))                  # 2\nprint(randint(1, 6) in range(1, 7))     # True\nprint(dt.date(2026, 12, 5).year)        # 2026\n```\n\n`import math` gives you the whole module, and you reach inside it with a dot. `from ... import ...` brings one name in directly. By convention imports go at the top of the file.",
-   "builds_on": [
-    "module"
-   ],
-   "confused_with": [],
-   "folder": "modules",
-   "met_in": "",
-   "slug": "import",
-   "term": "import"
-  },
-  {
-   "added": "2026-12-05",
-   "aliases": [],
-   "body": "The spaces at the start of a line. In Python they decide which lines belong together as a block.\n\n```python\nfor n in range(3):\n    print(n)        # indented: runs each time round the loop\nprint(\"done\")       # not indented: runs once, after the loop\n```\n\nOther languages mark blocks with braces. Python uses the indentation itself, so it is part of the meaning and not just style. The convention is four spaces per level, and lines in the same block must be indented by the same amount or you get an `IndentationError`.",
-   "builds_on": [
-    "statement"
-   ],
-   "confused_with": [],
-   "folder": "basics",
-   "met_in": "",
+   "folder": "syntax",
+   "met_in": "python-course.eu ch 4",
    "slug": "indentation",
    "term": "indentation"
   },
   {
-   "added": "2026-12-05",
-   "aliases": [
-    "indexing"
-   ],
-   "body": "The position number of an item in a [[string]], [[list]] or [[tuple]], counted from 0.\n\n```python\nletters = [\"a\", \"b\", \"c\", \"d\"]\nprint(letters[0])       # a   the first item\nprint(letters[2])       # c\nprint(letters[-1])      # d   negative numbers count from the end\n```\n\nThe first item is at index 0, so the last one is at `len(letters) - 1`. Asking for a position that does not exist raises an `IndexError`.",
-   "builds_on": [],
-   "confused_with": [
-    "slice"
-   ],
-   "folder": "data structures",
-   "met_in": "",
-   "slug": "index",
-   "term": "index"
-  },
-  {
-   "added": "2026-12-05",
-   "aliases": [],
-   "body": "Making a new [[class]] that starts with everything an existing class has, then adds or changes things.\n\n```python\nclass Animal:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        return self.name + \" makes a sound\"\n\nclass Dog(Animal):          # Dog inherits from Animal\n    def speak(self):        # replace one method\n        return self.name + \" says woof\"\n\nprint(Dog(\"Rex\").speak())   # Rex says woof\n```\n\n`Dog` gets `__init__` from `Animal` for free and overrides `speak`. The original is called the parent or base class, the new one the child or subclass. Inside the child, `super()` reaches the parent's version of a method.",
-   "builds_on": [
-    "class",
-    "method",
-    "constructor"
-   ],
-   "confused_with": [],
-   "folder": "oop",
-   "met_in": "",
-   "slug": "inheritance",
-   "term": "inheritance"
-  },
-  {
-   "added": "2026-12-05",
+   "added": "2026-12-07",
    "aliases": [
     "int"
    ],
-   "body": "A whole number with no decimal point: positive, negative or zero.\n\n```python\nprint(7 + 2)        # 9\nprint(7 / 2)        # 3.5   / always gives a float\nprint(7 // 2)       # 3     // keeps it a whole number\nprint(2 ** 100)     # 1267650600228229401496703205376\n```\n\nPython integers have no size limit; they grow as large as memory allows.",
+   "body": "A whole number, positive or negative, with no decimal point. Python ints can be as big as you like.\n\n```python\nx = 7\nbig = 2 ** 100   # no overflow\n7 / 2            # 3.5, a float\n7 // 2           # 3, stays an int\n```",
    "builds_on": [
     "data type"
    ],
    "confused_with": [
     "float"
    ],
-   "folder": "types",
-   "met_in": "",
+   "folder": "primitive types",
+   "met_in": "W3Schools: Python Data Types",
    "slug": "integer",
    "term": "integer"
   },
   {
-   "added": "2026-12-05",
+   "added": "2026-12-07",
    "aliases": [
     "REPL",
-    "Python shell"
+    "python shell"
    ],
-   "body": "The `>>>` prompt you get by starting the [[interpreter]] with no file: type one line, see the result, type the next.\n\n```text\n$ python3\n>>> 2 + 3\n5\n>>> name = \"Ada\"\n>>> name.upper()\n'ADA'\n>>> exit()\n```\n\nIt is also called a REPL: read a line, evaluate it, print the result, loop. Nothing you type is saved, which makes it good for trying things out and bad for keeping them. Code you want to keep goes in a [[script]].",
+   "body": "Type python3 in a terminal with nothing after it and you get the >>> prompt. Type a line, press Enter, and Python runs it straight away and shows the result. Good for trying things out; nothing is saved.\n\nREPL stands for Read, Evaluate, Print, Loop.\n\n```python\n>>> 2 + 3\n5\n```\n\nType exit() or press Ctrl+D to leave.",
    "builds_on": [
     "interpreter"
    ],
    "confused_with": [
-    "terminal",
     "script"
    ],
    "folder": "running code",
-   "met_in": "",
+   "met_in": "python-course.eu ch 2",
    "slug": "interactive-shell",
    "term": "interactive shell"
   },
   {
-   "added": "2026-12-05",
-   "aliases": [
-    "Python interpreter"
-   ],
-   "body": "The program that reads your Python code and carries it out, one statement at a time.\n\n```bash\npython3 hello.py      # hand a file to the interpreter\npython3               # or start it with no file to get the >>> prompt\n```\n\nWhen you type `python3`, the interpreter is the thing you are starting. It reads each [[statement]], works out what it means and does it straight away, so a mistake on line 10 only shows up after lines 1 to 9 have already run.\n\nA *compiler* translates the whole program into another form first and runs nothing until that is done. Python does quietly compile your code to bytecode along the way, but you still use it as an interpreter.",
+   "added": "2026-12-06",
+   "aliases": [],
+   "body": "The program that runs your Python code. In `python3 serve.py`, python3 is the interpreter.\n\nIt does two jobs: its [[compiler]] turns your [[source code]] into [[bytecode]], then its [[pvm]] executes that bytecode.\n\n![](images/interpreter-c754f181.webp)",
    "builds_on": [],
    "confused_with": [
     "compiler"
    ],
-   "folder": "running code",
+   "folder": "basics",
    "met_in": "",
    "slug": "interpreter",
    "term": "interpreter"
   },
   {
-   "added": "2026-12-05",
+   "added": "2026-12-07",
    "aliases": [],
-   "body": "Anything you can go through one item at a time with a [[for loop]].\n\n```python\nfor ch in \"hi\":                 # a string gives its characters\n    print(ch)\nfor key in {\"a\": 1, \"b\": 2}:    # a dictionary gives its keys\n    print(key)\nprint(sum([1, 2, 3]))           # 6   many functions accept any iterable\n```\n\n[[list|Lists]], [[tuple|tuples]], [[string|strings]], [[dictionary|dictionaries]], [[set|sets]] and a [[range]] are all iterable. A single number is not: `for x in 5` is an error.",
-   "builds_on": [],
-   "confused_with": [
-    "iterator"
-   ],
-   "folder": "control flow",
-   "met_in": "",
-   "slug": "iterable",
-   "term": "iterable"
-  },
-  {
-   "added": "2026-12-05",
-   "aliases": [],
-   "body": "An ordered collection of [[value|values]] that you can change, written in square brackets.\n\n```python\nfruits = [\"apple\", \"banana\"]\nfruits.append(\"cherry\")     # add to the end\nprint(fruits[0])            # apple   positions start at 0\nprint(len(fruits))          # 3\nfruits[1] = \"blueberry\"     # replace an item\nprint(fruits)               # ['apple', 'blueberry', 'cherry']\n```\n\nA list keeps its items in the order you put them and can hold any mix of types. Reach for it whenever you have \"several of something\".",
+   "body": "An ordered collection in square brackets that you can change: add, remove or replace items.\n\n```python\nnums = [3, 1, 2]\nnums.append(5)    # [3, 1, 2, 5]\nnums[0] = 10      # [10, 1, 2, 5]\n```",
    "builds_on": [
-    "data type",
-    "index"
+    "data type"
    ],
    "confused_with": [
     "tuple"
    ],
    "folder": "data structures",
-   "met_in": "",
+   "met_in": "W3Schools: Python Data Types",
    "slug": "list",
    "term": "list"
   },
   {
-   "added": "2026-12-05",
-   "aliases": [],
-   "body": "Code that runs the same block again and again.\n\n```python\nfor letter in \"abc\":        # a for loop: once per item\n    print(letter)\n\ncount = 3\nwhile count > 0:            # a while loop: as long as this stays true\n    count = count - 1\n```\n\nPython has two kinds. A [[for loop]] goes through the items of something one by one; a [[while loop]] keeps going until its condition becomes false. Inside either one, `break` leaves the loop early and `continue` skips to the next round.",
-   "builds_on": [
-    "indentation"
-   ],
-   "confused_with": [],
-   "folder": "control flow",
-   "met_in": "",
-   "slug": "loop",
-   "term": "loop"
-  },
-  {
-   "added": "2026-12-05",
-   "aliases": [],
-   "body": "A [[function]] that belongs to an [[object]] and is called through it with a dot.\n\n```python\nname = \"ada\"\nprint(name.upper())         # ADA   upper is a method of strings\n\nclass Counter:\n    def __init__(self):\n        self.count = 0\n\n    def add(self):          # a method you define yourself\n        self.count += 1\n\nc = Counter()\nc.add()\nprint(c.count)              # 1\n```\n\nA method is defined inside a [[class]] and automatically receives the object it was called on as its first [[parameter]], named [[self]]. `len(name)` is a function call; `name.upper()` is a method call.",
-   "builds_on": [
-    "function",
-    "class",
-    "object"
-   ],
-   "confused_with": [
-    "function"
-   ],
-   "folder": "oop",
-   "met_in": "",
-   "slug": "method",
-   "term": "method"
-  },
-  {
-   "added": "2026-12-05",
-   "aliases": [],
-   "body": "A `.py` file whose code is meant to be used from other files.\n\n```python\nimport math                 # a module that comes with Python\n\nprint(math.sqrt(16))        # 4.0\nprint(math.pi)              # 3.141592653589793\n```\n\nAny Python file can be a module: save some [[function|functions]] in `helpers.py` and another file can `import helpers`. Python ships with many ready-made modules, called the standard library, such as `math`, `random` and `json`. A package is a folder of modules.",
-   "builds_on": [
-    "script"
-   ],
-   "confused_with": [
-    "script",
-    "package"
-   ],
-   "folder": "modules",
-   "met_in": "",
-   "slug": "module",
-   "term": "module"
-  },
-  {
-   "added": "2026-12-05",
+   "added": "2026-12-07",
    "aliases": [
-    "mutability"
+    "NoneType"
    ],
-   "body": "Able to be changed in place after it is created.\n\n```python\nnums = [1, 2, 3]\nnums.append(4)          # the same list is changed\nprint(nums)             # [1, 2, 3, 4]\n\nword = \"cat\"\nprint(word.upper())     # CAT   a new string\nprint(word)             # cat   the original is untouched\n```\n\n[[list|Lists]], [[dictionary|dictionaries]] and [[set|sets]] are mutable. [[string|Strings]], numbers and [[tuple|tuples]] are the opposite, immutable: every \"change\" really builds a new value. It matters when two names refer to the same mutable value, because a change made through one name shows up through the other.",
-   "builds_on": [],
-   "confused_with": [],
-   "folder": "types",
-   "met_in": "",
-   "slug": "mutable",
-   "term": "mutable"
-  },
-  {
-   "added": "2026-12-05",
-   "aliases": [
-    "NoneType",
-    "null"
-   ],
-   "body": "Python's [[value]] for \"nothing here\".\n\n```python\ndef greet(name):\n    print(\"Hi\", name)       # prints, but returns nothing\n\nresult = greet(\"Ada\")\nprint(result)               # None\nprint(result is None)       # True   test for it with \"is\"\n```\n\nA [[function]] that has no `return` gives back `None`. It is not the same as `0`, `False` or an empty [[string]]: those are values, while `None` means there is no value at all. Other languages call it null.",
+   "body": "Python's value for \"nothing here\". It is the only value of its type, NoneType.\n\n```python\nx = None\nx is None    # True: check for None with is, not ==\n```\n\nA function that doesn't return anything gives back None.",
    "builds_on": [
     "data type"
    ],
    "confused_with": [],
-   "folder": "types",
-   "met_in": "",
+   "folder": "primitive types",
+   "met_in": "W3Schools: Python Data Types",
    "slug": "none",
    "term": "None"
   },
   {
-   "added": "2026-12-05",
+   "added": "2026-12-06",
    "aliases": [
-    "instance"
+    "python virtual machine"
    ],
-   "body": "One particular thing made from a [[class]], with its own data.\n\n```python\nclass Dog:\n    def __init__(self, name):\n        self.name = name\n\nrex = Dog(\"Rex\")\nfido = Dog(\"Fido\")              # two separate objects of the same class\nprint(rex.name, fido.name)      # Rex Fido\nprint(isinstance(rex, Dog))     # True\n```\n\nIf the class is the blueprint, the object is the house built from it. \"Instance\" means the same thing: `rex` is an instance of `Dog`. In Python every [[value]] is an object, including numbers and strings.",
+   "body": "Python Virtual Machine (PVM): the part of the [[interpreter]] that reads [[bytecode]] one instruction at a time and carries each one out.\n\nIt does not turn your program into machine code. The PVM is itself a program already compiled for your CPU, and it performs each bytecode instruction for you.",
    "builds_on": [
-    "class"
-   ],
-   "confused_with": [
-    "class"
-   ],
-   "folder": "oop",
-   "met_in": "",
-   "slug": "object",
-   "term": "object"
-  },
-  {
-   "added": "2026-12-05",
-   "aliases": [],
-   "body": "A symbol or word that combines [[value|values]] into a new one, such as `+`, `==` or `and`.\n\n```python\nprint(7 + 2)             # 9      arithmetic\nprint(7 // 2)            # 3      whole-number division\nprint(7 % 2)             # 1      remainder\nprint(7 > 2)             # True   comparison\nprint(7 > 2 and 2 > 5)   # False  logic\n```\n\nThe same symbol can mean different things for different [[data type|types]]: `+` adds numbers but joins [[string|strings]].",
-   "builds_on": [
-    "value"
+    "bytecode"
    ],
    "confused_with": [],
    "folder": "basics",
    "met_in": "",
-   "slug": "operator",
-   "term": "operator"
+   "slug": "pvm",
+   "term": "pvm"
   },
   {
-   "added": "2026-12-05",
+   "added": "2026-12-06",
    "aliases": [],
-   "body": "A name in a function's definition that stands for a value the function will be given when it is called.\n\n```python\ndef greet(name):       # name is a parameter\n    print(\"Hi\", name)\n\ngreet(\"Ada\")           # \"Ada\" is the argument\n```\n\nThe parameter is the placeholder in the definition. The [[argument]] is the actual value passed in the call.",
-   "builds_on": [
-    "function"
-   ],
-   "confused_with": [
-    "argument"
-   ],
-   "folder": "functions",
+   "body": "Python runs lines from top to bottom. On each line, it evaluates the right side of = first, then assigns the result to the name on the left.\n\n```python\nx = 10       # x is 10\nx = x + x    # right side is 10 + 10, so x is 20\nx = x - 5    # right side is 20 - 5, so x is 15\n```\n\n[video](https://www.youtube.com/watch?v=hn5L-zr8E7c)",
+   "builds_on": [],
+   "confused_with": [],
+   "folder": "control flow",
    "met_in": "",
-   "slug": "parameter",
-   "term": "parameter"
+   "slug": "python-flow",
+   "term": "python flow"
   },
   {
-   "added": "2026-12-05",
+   "added": "2026-12-07",
    "aliases": [],
-   "body": "A sequence of whole numbers produced on demand, used mostly to repeat something a set number of times.\n\n```python\nprint(list(range(5)))           # [0, 1, 2, 3, 4]\nprint(list(range(2, 6)))        # [2, 3, 4, 5]\nprint(list(range(0, 10, 3)))    # [0, 3, 6, 9]\nfor n in range(3):\n    print(\"go\", n)\n```\n\nLike a [[slice]], it starts at the first number and stops before the last. The numbers are not built until they are needed, so `range(1_000_000)` costs almost no memory.",
+   "body": "A sequence of whole numbers, made on demand instead of stored. The stop number is never included.\n\n```python\nlist(range(5))           # [0, 1, 2, 3, 4]\nlist(range(2, 10, 3))    # [2, 5, 8]: start, stop, step\n```\n\nMostly used to repeat a [[for loop]] a set number of times.",
    "builds_on": [
-    "integer"
+    "data type"
    ],
    "confused_with": [],
    "folder": "data structures",
-   "met_in": "",
+   "met_in": "W3Schools: Python Data Types",
    "slug": "range",
    "term": "range"
   },
   {
-   "added": "2026-12-05",
-   "aliases": [
-    "return"
-   ],
-   "body": "The [[value]] a [[function]] hands back to the code that called it.\n\n```python\ndef add(a, b):\n    return a + b        # hand the result back\n\ntotal = add(2, 3)       # the call is replaced by its return value\nprint(total * 10)       # 50\n```\n\n`return` also ends the function on the spot. Returning is not the same as printing: `print` only shows something on the screen, while a returned value can be stored and used. A function with no `return` gives back [[None]].",
-   "builds_on": [
-    "function"
-   ],
-   "confused_with": [
-    "print"
-   ],
-   "folder": "functions",
-   "met_in": "",
-   "slug": "return-value",
-   "term": "return value"
-  },
-  {
-   "added": "2026-12-05",
+   "added": "2026-12-07",
    "aliases": [],
-   "body": "The part of a program where a [[variable]] name can be used.\n\n```python\nmessage = \"outside\"         # global: visible everywhere in the file\n\ndef show():\n    message = \"inside\"      # local: a separate variable that exists only in here\n    print(message)\n\nshow()                      # inside\nprint(message)              # outside\n```\n\nNames created inside a [[function]] are local to it and disappear when it returns. Code inside a function can read a global variable, but assigning to that name creates a new local one unless you declare it `global`.",
+   "body": "A file of Python code, ending in .py, that runs from top to bottom when you start it.\n\n```\npython3 serve.py\n```\n\nThat is how you start this site: serve.py is the script, and python3 is the [[interpreter]] running it.",
    "builds_on": [
-    "variable",
-    "function"
-   ],
-   "confused_with": [],
-   "folder": "functions",
-   "met_in": "",
-   "slug": "scope",
-   "term": "scope"
-  },
-  {
-   "added": "2026-12-05",
-   "aliases": [
-    "Python file",
-    ".py file"
-   ],
-   "body": "A text file of Python code, saved with a name ending in `.py`, that the [[interpreter]] runs from top to bottom.\n\n```python\n# hello.py\nname = \"Ada\"\nprint(\"Hello,\", name)\n```\n\n```bash\npython3 hello.py      # prints: Hello, Ada\n```\n\nUnlike the [[interactive shell]], a script shows only what you tell it to print, and it runs the same way every time. Any `.py` file can be run as a script or pulled into another file as a [[module]]; the two words describe how the file is being used, not what is in it.",
-   "builds_on": [
+    "source code",
     "interpreter"
    ],
    "confused_with": [
-    "module",
     "interactive shell"
    ],
    "folder": "running code",
-   "met_in": "",
+   "met_in": "python-course.eu ch 3",
    "slug": "script",
    "term": "script"
   },
   {
-   "added": "2026-12-05",
+   "added": "2026-12-07",
    "aliases": [],
-   "body": "The name a [[method]] uses for the [[object]] it was called on.\n\n```python\nclass Dog:\n    def __init__(self, name):\n        self.name = name        # store the name on this particular dog\n\n    def speak(self):\n        return self.name + \" says woof\"\n\nrex = Dog(\"Rex\")\nprint(rex.speak())          # Rex says woof   Python passes rex in as self\n```\n\nYou write `self` as the first [[parameter]] of every method but never pass it yourself: `rex.speak()` is turned into `Dog.speak(rex)`. The word is only a convention, though everyone follows it.",
-   "builds_on": [
-    "method",
-    "object"
-   ],
-   "confused_with": [],
-   "folder": "oop",
-   "met_in": "",
-   "slug": "self",
-   "term": "self"
-  },
-  {
-   "added": "2026-12-05",
-   "aliases": [],
-   "body": "A collection of unique [[value|values]] with no order.\n\n```python\nseen = {\"a\", \"b\", \"a\"}\nprint(len(seen))                    # 2   the duplicate is dropped\nseen.add(\"c\")\nprint(\"b\" in seen)                  # True   membership checks are fast\nprint(sorted(set([3, 1, 3, 2])))    # [1, 2, 3]\n```\n\nUse a set to remove duplicates or to ask \"have I seen this before?\". It has no positions, so `seen[0]` does not work, and an empty set is written `set()` because `{}` is an empty [[dictionary]].",
+   "body": "An unordered collection with no duplicates.\n\n```python\ns = {3, 1, 3, 2}    # {1, 2, 3}\n2 in s              # True, and fast\nempty = set()       # {} would be an empty dictionary, not a set\n```",
    "builds_on": [
     "data type"
    ],
-   "confused_with": [
-    "list",
-    "dictionary"
-   ],
+   "confused_with": [],
    "folder": "data structures",
-   "met_in": "",
+   "met_in": "W3Schools: Python Data Types",
    "slug": "set",
    "term": "set"
   },
   {
-   "added": "2026-12-05",
-   "aliases": [
-    "hashbang"
-   ],
-   "body": "A first line starting with `#!` that tells the operating system which program should run the file.\n\n```python\n#!/usr/bin/env python3\nprint(\"Hello\")\n```\n\nWith that line in place, and once the file is marked executable with [[chmod +x]], you can run it as `./hello.py` instead of `python3 hello.py`. Writing `/usr/bin/env python3` means \"use whichever python3 this machine finds first\", which is safer than hard-coding one path.\n\nPython itself treats the line as an ordinary [[comment]]. It is a macOS and Linux convention, and it only works on the very first line.",
-   "builds_on": [
-    "script",
-    "interpreter"
-   ],
-   "confused_with": [
-    "comment"
-   ],
-   "folder": "running code",
-   "met_in": "",
-   "slug": "shebang",
-   "term": "shebang"
-  },
-  {
-   "added": "2026-12-05",
-   "aliases": [
-    "slicing"
-   ],
-   "body": "A run of items taken from a [[string]], [[list]] or [[tuple]] by giving a start and a stop [[index]].\n\n```python\nletters = [\"a\", \"b\", \"c\", \"d\", \"e\"]\nprint(letters[1:3])     # ['b', 'c']        from 1 up to, not including, 3\nprint(letters[:2])      # ['a', 'b']        no start means from the beginning\nprint(letters[2:])      # ['c', 'd', 'e']   no stop means to the end\nprint(\"python\"[::-1])   # nohtyp            a step of -1 walks backwards\n```\n\nThe stop position is never included, so `letters[a:b]` always has `b - a` items. A slice makes a new sequence and leaves the original alone.",
-   "builds_on": [
-    "index"
-   ],
-   "confused_with": [],
-   "folder": "data structures",
-   "met_in": "",
-   "slug": "slice",
-   "term": "slice"
-  },
-  {
-   "added": "2026-12-05",
+   "added": "2026-12-06",
    "aliases": [],
-   "body": "One complete instruction that Python carries out, usually one line.\n\n```python\nx = 5               # an assignment statement\nprint(x)            # an expression used as a statement\nif x > 3:           # an if statement, which runs over several lines\n    print(\"big\")\n```\n\nA program is a list of statements run in order. An [[expression]] produces a [[value]]; a statement *does* something, such as naming a value, choosing a branch or repeating a block.",
+   "body": "The Python program you write, usually saved in a file ending in .py. It is human-readable instructions written in Python syntax.\n\n```python\nprint(\"Hello World!\")\n```",
    "builds_on": [],
-   "confused_with": [
-    "expression"
-   ],
+   "confused_with": [],
    "folder": "basics",
    "met_in": "",
-   "slug": "statement",
-   "term": "statement"
+   "slug": "source-code",
+   "term": "source code"
   },
   {
-   "added": "2026-12-05",
+   "added": "2026-12-07",
    "aliases": [
     "str"
    ],
-   "body": "A piece of text: a sequence of characters written between quotes.\n\n```python\nname = \"Ada\"\nprint(name + \" Lovelace\")   # Ada Lovelace   + joins strings\nprint(len(name))            # 3              number of characters\nprint(name[0])              # A              characters are numbered from 0\nprint(name.upper())         # ADA            a method that returns a new string\n```\n\nSingle and double quotes mean the same thing. Strings cannot be changed in place: methods such as `.upper()` leave the original alone and hand back a new string. `\"7\"` is a string, not a number, until you [[casting|cast]] it.",
+   "body": "Text: a sequence of characters inside quotes. Single and double quotes both work.\n\n```python\nname = \"Harshil\"\ntype(name)       # <class 'str'>\nname.upper()     # 'HARSHIL', a new string\n```\n\nA string can't be changed in place. Methods like .upper() give you a new string and leave the old one alone.",
    "builds_on": [
     "data type"
    ],
    "confused_with": [],
-   "folder": "types",
-   "met_in": "",
+   "folder": "primitive types",
+   "met_in": "W3Schools: Python Data Types",
    "slug": "string",
    "term": "string"
   },
   {
-   "added": "2026-12-05",
-   "aliases": [
-    "command line",
-    "console"
-   ],
-   "body": "The window where you type commands to your computer instead of clicking.\n\n```bash\ncd ~/Desktop/pyterms     # move into a folder\nls                       # list what is in it\npython3 serve.py         # run a program\n```\n\nThe program inside the terminal that reads those commands is the system shell: zsh on a Mac, bash on most Linux machines. That is a different thing from Python's [[interactive shell]]. A `$` or `%` prompt means you are talking to the system; `>>>` means you are talking to Python.",
-   "builds_on": [],
-   "confused_with": [
-    "interactive shell"
-   ],
-   "folder": "running code",
-   "met_in": "",
-   "slug": "terminal",
-   "term": "terminal"
-  },
-  {
-   "added": "2026-12-05",
+   "added": "2026-12-07",
    "aliases": [],
-   "body": "An ordered collection of [[value|values]] that cannot be changed once made, written in parentheses.\n\n```python\npoint = (3, 4)\nx, y = point            # unpack into two variables\nprint(x + y)            # 7\nprint(point[0])         # 3\n# point[0] = 9          # TypeError: tuples cannot be changed\n```\n\nUse a tuple for a fixed group of things that belong together, such as coordinates or one row of data, and a [[list]] for a collection that grows and shrinks. A tuple with one item needs a trailing comma: `(3,)`.",
+   "body": "Like a [[list]], but it can't be changed after you make it. Written with round brackets.\n\n```python\npoint = (3, 4)\npoint[0]        # 3\npoint[0] = 9    # TypeError\n```\n\nUse one for values that belong together and shouldn't change, like coordinates.",
    "builds_on": [
-    "data type",
-    "index"
+    "data type"
    ],
    "confused_with": [
     "list"
    ],
    "folder": "data structures",
-   "met_in": "",
+   "met_in": "W3Schools: Python Data Types",
    "slug": "tuple",
    "term": "tuple"
   },
   {
-   "added": "2026-12-05",
-   "aliases": [],
-   "body": "A single piece of data that a program works with, such as `7`, `\"hello\"` or `True`.\n\n```python\nprint(7)            # a number\nprint(\"hello\")      # some text\nprint(3 + 4)        # an expression that produces the value 7\n```\n\nEvery value has a [[data type]] that says what kind of thing it is. A [[variable]] is not a value; it is a name that refers to one.",
-   "builds_on": [],
-   "confused_with": [
+   "added": "2026-12-06",
+   "aliases": [
     "variable"
    ],
+   "body": "A variable in Python is a name that refers to a value (an object) stored in memory.\n\n```python\nx = 10       # x is the name, = is the assignment operator, 10 is the value\nx = \"ten\"    # you can reassign it, even to a different type\n```\n\nThere is no need to declare it first or say its type: Python works it out from the value ([[dynamic typing]]).",
+   "builds_on": [],
+   "confused_with": [],
    "folder": "basics",
    "met_in": "",
-   "slug": "value",
-   "term": "value"
-  },
-  {
-   "added": "2026-12-05",
-   "aliases": [],
-   "body": "A name that refers to a [[value]], so you can use the value again later.\n\n```python\nage = 30            # the name age now refers to 30\nage = age + 1       # look up the value, add 1, point the name at the result\nprint(age)          # 31\n```\n\nA variable is created the first time you assign to it; there is nothing to declare beforehand. Think of it as a label, not a box: the same name can point at a number now and at text later, and two names can refer to the very same value.",
-   "builds_on": [
-    "value",
-    "assignment"
-   ],
-   "confused_with": [
-    "value"
-   ],
-   "folder": "basics",
-   "met_in": "",
-   "slug": "variable",
-   "term": "variable"
-  },
-  {
-   "added": "2026-12-05",
-   "aliases": [],
-   "body": "A [[loop]] that keeps running as long as its condition stays true.\n\n```python\nn = 10\nwhile n > 1:\n    n = n // 2\n    print(n)            # 5, then 2, then 1\n```\n\nThe condition is checked before every round. Something inside the loop has to make it false eventually, otherwise the loop never ends. If that happens, Ctrl+C stops the program.",
-   "builds_on": [
-    "loop",
-    "boolean"
-   ],
-   "confused_with": [
-    "for loop"
-   ],
-   "folder": "control flow",
-   "met_in": "",
-   "slug": "while-loop",
-   "term": "while loop"
+   "slug": "variables",
+   "term": "variables"
   }
  ]
 }

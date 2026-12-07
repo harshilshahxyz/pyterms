@@ -17,6 +17,7 @@ Open http://localhost:8000. Editing is on only here, on your machine. The publis
 - Drag a term onto a folder to move it. Drop it on empty space to take it out of a folder.
 - Grey dashed terms are mentioned but not written yet. Click one to create it.
 - In the editor, Tab indents and Cmd/Ctrl+S saves.
+- Links to other sites: in the editor, select the words and paste the address over them. That writes `[words](https://address)`. **Add link** or Cmd/Ctrl+K writes the brackets for you to fill in. An address typed on its own is linked as it stands.
 - Images: in the editor, click **Add image**, or paste or drop one into the definition box. It is saved in `images/` and shows where its line is. Text inside the `[ ]` is the caption.
 
 ## Python editor
@@ -53,6 +54,7 @@ One plain sentence that says what it is.
 ```
 
 Anything else worth knowing. Link other terms with [[term]] or [[term|other text]].
+Link to another site with [the words to click](https://example.com/page).
 
 ![caption shown under the picture](images/constructor-1a2b3c4d.png)
 ````

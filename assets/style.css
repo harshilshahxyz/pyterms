@@ -200,6 +200,7 @@ pre code { background: none; padding: 0; font-size: inherit; }
 .rels dt { padding-right: 24px; color: var(--muted); font-size: 14px; }
 
 .term-link { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.body a { overflow-wrap: anywhere; }
 .unwritten { color: var(--muted); border-bottom: 1px dashed var(--muted); }
 button.unwritten { background: none; border: 0; border-bottom: 1px dashed var(--muted); border-radius: 0; padding: 0; }
 button.unwritten:hover { color: var(--ink); background: none; }

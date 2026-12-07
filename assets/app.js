@@ -148,17 +148,34 @@ function codeBlock(code, lang) {
   return `<pre><code>${plain ? esc(code) : highlightPython(code)}</code></pre>`;
 }
 
-// Inline marks: `code`, [[term]], [[term|label]], [text](url), **bold**, *italic*.
+// A web address: http or https, no spaces. One level of (brackets) inside it is fine,
+// which is how Wikipedia writes its addresses.
+const URL_SOURCE = String.raw`https?:\/\/(?:[^\s()<>\[\]\0]|\([^\s()<>\[\]\0]*\))+`;
+const WEB_LINK = new RegExp(String.raw`\[([^\]\n]+)\]\((${URL_SOURCE})\)`, 'g');  // [words](address)
+const BARE_URL = new RegExp(URL_SOURCE, 'g');
+const WHOLE_URL = new RegExp(`^${URL_SOURCE}$`);
+
+const webLink = (url, labelHtml) => `<a href="${esc(url)}" rel="noopener">${labelHtml}</a>`;
+
+// Inline marks: `code`, [[term]], [[term|label]], [words](address), an address on its own,
+// **bold**, *italic*.
 function inline(text) {
   const held = [];
   const hold = (html) => `\u0000${held.push(html) - 1}\u0000`;
+  const marks = (plain) => esc(plain)
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
   let s = text.replace(/`([^`]+)`/g, (_, code) => hold(`<code>${esc(code)}</code>`));
   s = s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, ref, label) => hold(refLink(ref.trim(), (label || ref).trim())));
-  s = esc(s);
-  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" rel="noopener">$1</a>');
-  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  s = s.replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
-  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => held[Number(i)]);
+  s = s.replace(WEB_LINK, (_, label, url) => hold(webLink(url, marks(label))));
+  // An address typed on its own is linked as it stands. Punctuation after it is not part of it.
+  s = s.replace(BARE_URL, (found) => {
+    const url = found.replace(/[.,;:!?'"*]+$/, '');
+    if (!WHOLE_URL.test(url)) return found;
+    return hold(webLink(url, esc(url.replace(/^https?:\/\/(www\.)?/, '')))) + found.slice(url.length);
+  });
+  const restore = (html) => html.replace(/\u0000(\d+)\u0000/g, (_, i) => restore(held[Number(i)]));
+  return restore(marks(s));
 }
 
 // An image on its own line: ![caption](images/file.png).
@@ -232,6 +249,7 @@ function summary(term) {
   return first
     .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2')
     .replace(/\[\[([^\]]+)\]\]/g, '$1')
+    .replace(WEB_LINK, '$1')
     .replace(/[`*]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -611,9 +629,8 @@ const folderOptions = (selected) =>
 
 function renderEditor(term) {
   document.title = `Editing ${term.term} · pyterms`;
-  const field = (label, name, value, placeholder = '') =>
-    `<label>${label}<input name="${name}" value="${esc(value)}" placeholder="${esc(placeholder)}" autocomplete="off"></label>`;
-  const placeholder = 'One plain sentence that says what it is.\n\n```python\n# the smallest example that shows it\n```\n\nAnything else worth knowing.';
+  const field = (label, name, value) =>
+    `<label>${label}<input name="${name}" value="${esc(value)}" autocomplete="off"></label>`;
 
   main.innerHTML = `<form class="editor" data-slug="${esc(term.slug)}">
     <div class="two">
@@ -621,15 +638,15 @@ function renderEditor(term) {
       <label>Folder<select name="folder">${folderOptions(term.folder)}</select></label>
     </div>
     <label>Definition
-      <textarea name="body" rows="16" placeholder="${esc(placeholder)}">${esc(term.body)}</textarea>
+      <textarea name="body" rows="16">${esc(term.body)}</textarea>
     </label>
-    <p class="hint">The first paragraph is the one-line definition. Put code between \`\`\` lines and link another term with [[term]].</p>
     <p class="hint image-row">
       <button type="button" data-image>Add image</button>
-      <span>or paste or drop one into the box. Text inside its [ ] becomes the caption.</span>
+      <button type="button" data-link title="Cmd/Ctrl+K">Add link</button>
       <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+      <span>To link words to a site, select them and paste its address.</span>
     </p>
-    ${field('Builds on', 'builds_on', term.builds_on.join(', '), 'class, object, method')}
+    ${field('Builds on', 'builds_on', term.builds_on.join(', '))}
     ${field('Often confused with', 'confused_with', term.confused_with.join(', '))}
     ${field('Also called', 'aliases', term.aliases.join(', '))}
     ${field('First met in', 'met_in', term.met_in)}
@@ -767,6 +784,61 @@ async function addImage(file) {
 
 const droppedImage = (files) => [...files].find((file) => file.type.startsWith('image/'));
 
+// ---------- links in the editor ----------
+
+// Put text where the selection is, in a way Cmd/Ctrl+Z can undo.
+function typeInto(area, text) {
+  area.focus();
+  if (!document.execCommand('insertText', false, text)) {
+    area.setRangeText(text, area.selectionStart, area.selectionEnd, 'end');
+    state.dirty = true;
+  }
+}
+
+// Text as a web address the page will link, or '' when it is anything else.
+function asAddress(text) {
+  let url = text.trim();
+  if (/^www\.[^\s.]+\.\S+$/.test(url)) url = 'https://' + url;
+  if (!/^https?:\/\/\S+$/.test(url)) return '';
+  // Brackets that would cut the address short are written the long way (%28 and so on).
+  return WHOLE_URL.test(url) ? url : url.replace(/[()<>[\]]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+}
+
+// [leading spaces, the words, trailing spaces], so spaces picked up by a double-click stay outside the link.
+const spacesApart = (chosen) => chosen.match(/^(\s*)([\s\S]*?)(\s*)$/).slice(1);
+const insideCodeBlock = (text, at) => (text.slice(0, at).match(/^```/gm) || []).length % 2 === 1;
+
+// Pasting an address over selected words attaches it to them: [words](address).
+// Returns what to put in place of the selection, or null when the paste should happen as usual.
+function linkOver(text, start, end, pasted) {
+  const url = asAddress(pasted);
+  const [lead, words, trail] = spacesApart(text.slice(start, end));
+  if (!url || !words || /[\n[\]]/.test(words) || asAddress(words)) return null;
+  if (text.slice(0, start).endsWith('](') || insideCodeBlock(text, start)) return null;
+  return `${lead}[${words}](${url})${trail}`;
+}
+
+// The Add link button and Cmd/Ctrl+K. Returns what to put in place of the selection and
+// where the cursor goes inside it:
+//   words selected       [words]()     cursor in the ( ), ready for the address
+//   an address selected  [](address)   cursor in the [ ], ready for the words
+//   nothing selected     []()          cursor in the [ ]
+function linkAround(chosen) {
+  const [lead, words, trail] = spacesApart(chosen);
+  const url = asAddress(words);
+  const link = url ? `[](${url})` : `[${words}]()`;
+  return { text: lead + link + trail, caret: lead.length + (url || !words ? 1 : link.length - 1) };
+}
+
+function addLink() {
+  const area = $('.editor textarea', main);
+  if (!area) return;
+  const start = area.selectionStart;
+  const { text, caret } = linkAround(area.value.slice(start, area.selectionEnd));
+  typeInto(area, text);
+  area.setSelectionRange(start + caret, start + caret);
+}
+
 main.addEventListener('change', (event) => {
   if (!event.target.matches('.editor input[type="file"]')) return;
   addImage(event.target.files[0]);
@@ -774,10 +846,17 @@ main.addEventListener('change', (event) => {
 });
 
 main.addEventListener('paste', (event) => {
-  const file = event.target.matches('.editor textarea') && droppedImage(event.clipboardData.files);
-  if (!file) return;
+  const area = event.target;
+  if (!area.matches('.editor textarea')) return;
+  const file = droppedImage(event.clipboardData.files);
+  if (file) {
+    event.preventDefault();
+    return addImage(file);
+  }
+  const link = linkOver(area.value, area.selectionStart, area.selectionEnd, event.clipboardData.getData('text/plain'));
+  if (!link) return;
   event.preventDefault();
-  addImage(file);
+  typeInto(area, link);
 });
 
 main.addEventListener('dragover', (event) => {
@@ -795,6 +874,7 @@ main.addEventListener('click', async (event) => {
   const target = event.target;
 
   if (target.closest('[data-image]')) return $('.editor input[type="file"]', main).click();
+  if (target.closest('[data-link]')) return addLink();
 
   if (target.closest('[data-edit]')) {
     state.editing = currentSlug();
@@ -877,6 +957,13 @@ document.addEventListener('keydown', (event) => {
     event.preventDefault();
     event.target.setRangeText('    ', event.target.selectionStart, event.target.selectionEnd, 'end');
     state.dirty = true;
+  }
+
+  // Cmd/Ctrl+K starts a link in the definition box.
+  if ((event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'k' &&
+      event.target.matches && event.target.matches('.editor textarea')) {
+    event.preventDefault();
+    addLink();
   }
 
   // Cmd/Ctrl+S or Cmd/Ctrl+Enter saves.

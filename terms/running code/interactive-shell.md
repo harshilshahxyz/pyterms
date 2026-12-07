@@ -1,21 +1,19 @@
 ---
 term: interactive shell
-aliases: REPL, Python shell
+aliases: REPL, python shell
 builds_on: interpreter
-confused_with: terminal, script
-added: 2026-12-05
+confused_with: script
+met_in: python-course.eu ch 2
+added: 2026-12-07
 ---
 
-The `>>>` prompt you get by starting the [[interpreter]] with no file: type one line, see the result, type the next.
+Type python3 in a terminal with nothing after it and you get the >>> prompt. Type a line, press Enter, and Python runs it straight away and shows the result. Good for trying things out; nothing is saved.
 
-```text
-$ python3
+REPL stands for Read, Evaluate, Print, Loop.
+
+```python
 >>> 2 + 3
 5
->>> name = "Ada"
->>> name.upper()
-'ADA'
->>> exit()
 ```
 
-It is also called a REPL: read a line, evaluate it, print the result, loop. Nothing you type is saved, which makes it good for trying things out and bad for keeping them. Code you want to keep goes in a [[script]].
+Type exit() or press Ctrl+D to leave.

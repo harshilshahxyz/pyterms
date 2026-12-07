@@ -1,19 +1,15 @@
 ---
 term: list
-builds_on: data type, index
+builds_on: data type
 confused_with: tuple
-added: 2026-12-05
+met_in: W3Schools: Python Data Types
+added: 2026-12-07
 ---
 
-An ordered collection of [[value|values]] that you can change, written in square brackets.
+An ordered collection in square brackets that you can change: add, remove or replace items.
 
 ```python
-fruits = ["apple", "banana"]
-fruits.append("cherry")     # add to the end
-print(fruits[0])            # apple   positions start at 0
-print(len(fruits))          # 3
-fruits[1] = "blueberry"     # replace an item
-print(fruits)               # ['apple', 'blueberry', 'cherry']
+nums = [3, 1, 2]
+nums.append(5)    # [3, 1, 2, 5]
+nums[0] = 10      # [10, 1, 2, 5]
 ```
-
-A list keeps its items in the order you put them and can hold any mix of types. Reach for it whenever you have "several of something".

@@ -1,21 +1,15 @@
 ---
 term: script
-aliases: Python file, .py file
-builds_on: interpreter
-confused_with: module, interactive shell
-added: 2026-12-05
+builds_on: source code, interpreter
+confused_with: interactive shell
+met_in: python-course.eu ch 3
+added: 2026-12-07
 ---
 
-A text file of Python code, saved with a name ending in `.py`, that the [[interpreter]] runs from top to bottom.
+A file of Python code, ending in .py, that runs from top to bottom when you start it.
 
-```python
-# hello.py
-name = "Ada"
-print("Hello,", name)
+```
+python3 serve.py
 ```
 
-```bash
-python3 hello.py      # prints: Hello, Ada
-```
-
-Unlike the [[interactive shell]], a script shows only what you tell it to print, and it runs the same way every time. Any `.py` file can be run as a script or pulled into another file as a [[module]]; the two words describe how the file is being used, not what is in it.
+That is how you start this site: serve.py is the script, and python3 is the [[interpreter]] running it.

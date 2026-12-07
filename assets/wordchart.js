@@ -24,7 +24,8 @@ function prose(body, keepLinks = true) {
     .replace(CODE_BLOCK, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(WIKI_LINK, (_, ref, label) => (keepLinks ? label || ref : ' '))
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]+)\]\((?:[^()\s]|\([^()\s]*\))*\)/g, '$1')
+    .replace(/https?:\/\/\S+/g, ' ')
     .replace(/[`*#]/g, ' ');
 }
 

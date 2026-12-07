@@ -1,17 +1,15 @@
 ---
 term: range
-builds_on: integer
-added: 2026-12-05
+builds_on: data type
+met_in: W3Schools: Python Data Types
+added: 2026-12-07
 ---
 
-A sequence of whole numbers produced on demand, used mostly to repeat something a set number of times.
+A sequence of whole numbers, made on demand instead of stored. The stop number is never included.
 
 ```python
-print(list(range(5)))           # [0, 1, 2, 3, 4]
-print(list(range(2, 6)))        # [2, 3, 4, 5]
-print(list(range(0, 10, 3)))    # [0, 3, 6, 9]
-for n in range(3):
-    print("go", n)
+list(range(5))           # [0, 1, 2, 3, 4]
+list(range(2, 10, 3))    # [2, 5, 8]: start, stop, step
 ```
 
-Like a [[slice]], it starts at the first number and stops before the last. The numbers are not built until they are needed, so `range(1_000_000)` costs almost no memory.
+Mostly used to repeat a [[for loop]] a set number of times.

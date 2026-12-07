@@ -1,18 +1,17 @@
 ---
 term: tuple
-builds_on: data type, index
+builds_on: data type
 confused_with: list
-added: 2026-12-05
+met_in: W3Schools: Python Data Types
+added: 2026-12-07
 ---
 
-An ordered collection of [[value|values]] that cannot be changed once made, written in parentheses.
+Like a [[list]], but it can't be changed after you make it. Written with round brackets.
 
 ```python
 point = (3, 4)
-x, y = point            # unpack into two variables
-print(x + y)            # 7
-print(point[0])         # 3
-# point[0] = 9          # TypeError: tuples cannot be changed
+point[0]        # 3
+point[0] = 9    # TypeError
 ```
 
-Use a tuple for a fixed group of things that belong together, such as coordinates or one row of data, and a [[list]] for a collection that grows and shrinks. A tuple with one item needs a trailing comma: `(3,)`.
+Use one for values that belong together and shouldn't change, like coordinates.
