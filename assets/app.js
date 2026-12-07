@@ -328,6 +328,7 @@ function folderHtml(folder) {
   const tools = state.edit && !renaming
     ? `<span class="tools">
         <button type="button" data-add-here="${path}" title="New term in ${name}" aria-label="New term in ${name}">+</button>
+        <button type="button" data-add-folder-here="${path}" title="New folder in ${name}" aria-label="New folder in ${name}"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 4.5v8h13v-6.5h-6.5l-1.5-1.5h-5z"/><path d="M8 7.5v3.5M6.25 9.25h3.5"/></svg></button>
         <button type="button" data-rename-folder="${path}" title="Rename folder" aria-label="Rename ${name}">&#9998;</button>
         ${empty ? `<button type="button" data-delete-folder="${path}" title="Delete empty folder" aria-label="Delete ${name}">&times;</button>` : ''}
       </span>`
@@ -444,6 +445,8 @@ tree.addEventListener('click', async (event) => {
   const target = event.target;
   const addHere = target.closest('[data-add-here]');
   if (addHere) return startAdding('term', addHere.dataset.addHere);
+  const addFolderHere = target.closest('[data-add-folder-here]');
+  if (addFolderHere) return startAdding('folder', addFolderHere.dataset.addFolderHere);
 
   const rename = target.closest('[data-rename-folder]');
   if (rename) {
