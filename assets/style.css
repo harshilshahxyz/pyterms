@@ -374,3 +374,85 @@ button.unwritten:hover { color: var(--ink); background: none; }
 /* JetBrains Mono can merge pairs like != and >= into one symbol. Show them as typed.
    This stays last so no earlier font rule switches it back on. */
 pre, code, textarea, .py-pane, .py-pane * { font-variant-ligatures: none; }
+
+/* ---------- mind map ---------- */
+
+main > .mm { max-width: none; }
+.mm {
+  height: calc(100vh - 100px);
+  height: calc(100dvh - 100px);
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mm-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.mm-head h1 { font-size: 20px; margin-right: auto; }
+.mm-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mm-tools button { font-size: 14px; }
+.mm-tools button:disabled { opacity: 0.45; cursor: default; }
+.mm-tools button:disabled:hover { background: var(--bg); }
+.mm-zoom { min-width: 60px; font-variant-numeric: tabular-nums; }
+.mm-sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+.mm-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background-color: var(--side);
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 22px 22px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.mm-canvas:focus { outline: none; }
+.mm-canvas:focus-visible { border-color: var(--accent); }
+.mm-canvas.grabbing { cursor: grabbing; }
+.mm-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.mm-lines { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+.mm-lines path { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+.mm-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 260px;
+  padding: 5px 12px;
+  background: var(--bg);
+  border: 1.5px solid var(--branch, var(--line));
+  border-radius: 6px;
+  font-size: 15px;
+  line-height: 1.35;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mm-node.root { padding: 10px 20px; font-size: 20px; font-weight: 650; border: 2px solid var(--ink); }
+.mm-node.selected { box-shadow: 0 0 0 3px var(--accent); }
+.mm-text { overflow: hidden; text-overflow: ellipsis; min-width: 1ch; outline: none; }
+.mm-text[contenteditable] { overflow: visible; text-overflow: clip; cursor: text; user-select: text; white-space: pre; }
+.mm-term { text-decoration: none; font-size: 13px; color: var(--link); }
+.mm-hint { color: var(--muted); font-size: 12px; }
+.mm-dot {
+  position: absolute;
+  top: 50%;
+  right: -8px;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: var(--branch, var(--ink));
+  border: 2px solid var(--bg);
+  cursor: crosshair;
+  opacity: 0;
+  transition: opacity 0.12s, transform 0.12s;
+}
+.mm-dot.left { right: auto; left: -8px; }
+.mm-node:hover .mm-dot, .mm-node.selected .mm-dot { opacity: 1; }
+.mm-dot:hover { transform: scale(1.3); }
+.mm-node.drop { box-shadow: 0 0 0 3px var(--branch, var(--accent)); }
+.mm-lines .mm-preview { stroke-dasharray: 6 5; opacity: 0.8; }
+@media (hover: none) { .mm-dot { opacity: 1; } }

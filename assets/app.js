@@ -4,9 +4,10 @@
 // Every file under assets/ is loaded with the same ?v= stamp as this one. build.py changes
 // the stamp whenever a file there changes, so a browser never mixes old and new files.
 const VERSION = new URL(import.meta.url).search;
-const [{ termWeights, wordWeights, renderWordChart }, { renderPyEditor }] = await Promise.all([
+const [{ termWeights, wordWeights, renderWordChart }, { renderPyEditor }, { renderMindMap }] = await Promise.all([
   import('./wordchart.js' + VERSION),
   import('./pyeditor.js' + VERSION),
+  import('./mindmap.js' + VERSION),
 ]);
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -16,6 +17,7 @@ const filterInput = $('#filter');
 const notice = $('#notice');
 const CHART = '_wordchart';
 const PYTHON = '_python';
+const MINDMAP = '_mindmap';
 
 const state = {
   data: { folders: [], terms: [] },
@@ -372,6 +374,7 @@ function renderTree() {
   const query = state.filter.trim().toLowerCase();
   $('#chart-link').classList.toggle('current', currentSlug() === CHART);
   $('#python-link')?.classList.toggle('current', currentSlug() === PYTHON);
+  $('#mindmap-link')?.classList.toggle('current', currentSlug() === MINDMAP);
   paintFoldButton();
 
   if (query) {
@@ -703,6 +706,7 @@ function renderMain() {
   const slug = currentSlug();
   if (slug === CHART) return renderChart();
   if (slug === PYTHON) return renderPyEditor(main);
+  if (slug === MINDMAP) return renderMindMap(main, { termHref: (text) => { const t = resolve(text); return t ? hrefFor(t.slug) : null; } });
   if (!slug) return renderHome();
   const term = state.bySlug.get(slug) || state.byAlias.get(slug);
   if (!term) return renderMissing(slug);
@@ -1009,6 +1013,7 @@ $('#nav-toggle').addEventListener('click', () => {
 
 $('#chart-link').addEventListener('click', closeNav);
 $('#python-link')?.addEventListener('click', closeNav);
+$('#mindmap-link')?.addEventListener('click', closeNav);
 
 window.addEventListener('hashchange', () => {
   const slug = currentSlug();
