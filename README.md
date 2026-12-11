@@ -30,7 +30,39 @@ Open http://localhost:8000. Editing is on only here, on your machine. The publis
 
 ## Python editor
 
-The **Python editor** button opens a code box with a shell under it. The Python runs in the visitor's own browser (Pyodide, loaded from a CDN the first time), so it works on the published site too and needs an internet connection. Stop ends a program that never finishes.
+The **Python editor** tab opens a code box with a shell under it. The Python runs in the visitor's own browser (Pyodide, loaded from a CDN the first time), so it works on the published site too and needs an internet connection. Stop ends a program that never finishes.
+
+## Learn
+
+pyterms is also a place to practise every day. None of this changes your term files.
+
+The tabs along the top lead to each part. The home page brings them together: what is due today, a roadmap from syntax to LeetCode, every folder with its progress, your weakest concepts and the terms you have linked but not written yet. **Dictionary** lists every term A to Z. Each folder has its own page, and term pages keep related terms, study links and the rest of the folder in a column on the right.
+
+- **Review** (in the tabs along the top) is a flashcard deck, scheduled the way Anki does it (FSRS). Rate each card Again, Hard, Good or Easy (keys 1 to 4). Cards you keep missing come first, and the page shows what is due, what is new, your weakest concepts, mastery by folder and the last 30 days. *New cards a day* sets the pace.
+- Cards come from your own definitions (term → definition, and the reverse), from a `## Cards` section in a term, and from the list operations (write the code, predict the output, fill the gap, choose the method, before/after pictures, time complexity).
+- **Practice** makes a fresh exercise every time, in five levels: recognize, recall the syntax, predict the output, complete the code, write the code. Hints come one at a time; the answer only after you have tried. Three right in a row moves an operation up a level. Level 5 is graded by running real Python.
+- **Playground** draws a list as numbered boxes. Every list operation has a control written as the code it runs (`nums.insert(1, 9)`), or type any line at `>>>`. You see before and after, what it returned, whether it changed the list or made a new value, and how long it takes. **Step through how Python does it** replays the operation one step at a time with the code, the variables and a note for each step. Each operation also has its own page with the reference, an example and the common mistakes.
+
+The playground is a simulation of Python's lists, written to match Python 3.14 (the Python the site runs) down to the error messages and how much memory a list reserves. **Check in real Python** runs the same lines in Pyodide and compares.
+
+Progress is saved in each visitor's own browser, so everyone who uses the site gets their own. On the Review page, **Export progress** downloads it as a file and **Import** merges one back in.
+
+### Optional extras in a term file
+
+```
+---
+term: append
+playground: list.append
+---
+
+Your one-line definition.
+
+## Cards
+Q: What does append() return?
+A: None. It changes the list instead.
+```
+
+`playground:` puts the matching playground on the term page (`list` for all the basics, or one operation such as `list.append`). A term called `list`, or one named like `list.append()`, gets it without asking. Each `Q:`/`A:` pair is a card. The `## Cards` section is shown under the definition, not inside it.
 
 ## Where things live
 
@@ -38,7 +70,19 @@ The **Python editor** button opens a code box with a shell under it. The Python 
 terms/              one .md file per term; subfolders are the sidebar folders
 images/             pictures used in definitions
 data/terms.json     built from terms/; this is what the page reads
-assets/             app.js, wordchart.js, pyeditor.js, pyworker.js, style.css
+assets/             app.js, wordchart.js, pyeditor.js, pyworker.js, style.css, and:
+  pyvalue.js          Python values: how they print, compare and sort
+  listops.js          every list operation, step by step, plus its reference facts
+  minipy.js           the small Python that runs the playground, cards and practice
+  player.js           the step-by-step player (play, pause, step back, speed)
+  playground.js       the lists playground
+  cards.js, srs.js    the flashcards and their scheduling
+  store.js            progress saved in the browser
+  review.js           the Review page
+  practice.js         the Practice page
+  termkit.js          the extra sections on term and operation pages
+  layout.js           the path bar, panels and right-hand column every page uses
+docs/PLAN.md        what was built and what comes next
 serve.py            local server with editing
 build.py            rebuilds data/terms.json
 ```
@@ -75,6 +119,6 @@ You can also create, move or edit these files by hand. The local site picks the 
 
 Commit and push everything, including `data/terms.json`. If you edited files by hand with the server off, run `python3 build.py` first.
 
-`build.py` also stamps `index.html` with a `?v=` code that changes whenever a file in `assets/` changes. That makes visitors' browsers fetch the new scripts and styles straight away instead of using older saved copies.
+`build.py` also stamps `index.html`, and the `import` lines inside `assets/*.js`, with a `?v=` code that changes whenever a file in `assets/` changes. That makes visitors' browsers fetch the new scripts and styles straight away instead of using older saved copies.
 
 `CNAME` and `.nojekyll` are there for GitHub Pages (serve from the repository root). Other static hosts ignore them.

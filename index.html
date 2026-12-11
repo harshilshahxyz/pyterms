@@ -10,17 +10,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&family=Space+Grotesk:wght@400..700&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=787dab67">
+  <link rel="stylesheet" href="assets/style.css?v=52c361b6">
 </head>
-<body>
+<body class="glass">
   <header class="topbar">
     <button id="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false">Terms</button>
     <a class="brand" href="#/">pyterms</a>
+    <nav class="tabs" aria-label="Pages">
+      <a id="home-link" class="tab" href="#/">Home</a>
+      <a id="dict-link" class="tab" href="#/_dictionary">Dictionary</a>
+      <a id="review-link" class="tab" href="#/_review">Review <span id="due-count" class="due"></span></a>
+      <a id="practice-link" class="tab" href="#/_practice">Practice</a>
+      <a id="play-link" class="tab" href="#/_play">Playground</a>
+      <a id="python-link" class="tab" href="#/_python">Python editor</a>
+      <a id="mindmap-link" class="tab" href="#/_mindmap">Mind map</a>
+      <a id="chart-link" class="tab" href="#/_wordchart">Word chart</a>
+    </nav>
+    <span id="mode-tag" class="mode-tag" title="Editing is on. Changes are saved to files in terms/." hidden>Editing</span>
   </header>
 
   <aside id="sidebar" class="sidebar">
     <div class="side-head">
-      <a class="brand" href="#/">pyterms</a>
       <div class="find-row">
         <input id="filter" type="search" placeholder="Find a term" aria-label="Find a term" autocomplete="off" spellcheck="false">
         <button id="fold-all" class="icon-button" type="button" aria-label="Collapse all folders" title="Collapse all folders"></button>
@@ -34,9 +44,6 @@
         <button type="button" data-add="term">+ Term</button>
         <button type="button" data-add="folder">+ Folder</button>
       </div>
-      <a id="python-link" class="chart-link" href="#/_python">Python editor</a>
-      <a id="mindmap-link" class="chart-link" href="#/_mindmap">Mind map</a>
-      <a id="chart-link" class="chart-link" href="#/_wordchart">Word chart</a>
       <p id="mode" class="mode" hidden>Editing is on. Changes are saved to files in terms/.</p>
       <p class="byline">by <a href="https://github.com/harshilshahxyz">harshil shah</a> with ❤️</p>
     </div>
@@ -46,6 +53,6 @@
 
   <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="assets/app.js?v=787dab67"></script>
+  <script type="module" src="assets/app.js?v=52c361b6"></script>
 </body>
 </html>

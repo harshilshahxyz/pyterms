@@ -4,10 +4,26 @@
 // Every file under assets/ is loaded with the same ?v= stamp as this one. build.py changes
 // the stamp whenever a file there changes, so a browser never mixes old and new files.
 const VERSION = new URL(import.meta.url).search;
-const [{ termWeights, wordWeights, renderWordChart }, { renderPyEditor }, { renderMindMap }] = await Promise.all([
+const [
+  { termWeights, wordWeights, renderWordChart }, { renderPyEditor }, { renderMindMap },
+  { highlightPython }, { OPS, opByKey, opHref }, { buildDeck, splitCards }, store, { renderReview, dueCount },
+  { renderPractice, allPracticeStats }, { renderPlayIndex, renderListPage }, { playgroundFor, termExtrasHtml, mountTermExtras, renderOpPage, studyHtml, conceptsFor },
+  { page, panel, list, meter, bar }, { todayLists, weakestConcepts, stageCounts, formatWait }, { ROADMAP, conceptOfTerm, conceptOfOp },
+] = await Promise.all([
   import('./wordchart.js' + VERSION),
   import('./pyeditor.js' + VERSION),
   import('./mindmap.js' + VERSION),
+  import('./pyhighlight.js' + VERSION),
+  import('./listops.js' + VERSION),
+  import('./cards.js' + VERSION),
+  import('./store.js' + VERSION),
+  import('./review.js' + VERSION),
+  import('./practice.js' + VERSION),
+  import('./playground.js' + VERSION),
+  import('./termkit.js' + VERSION),
+  import('./layout.js' + VERSION),
+  import('./review.js' + VERSION),
+  import('./cards.js' + VERSION),
 ]);
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -18,6 +34,11 @@ const notice = $('#notice');
 const CHART = '_wordchart';
 const PYTHON = '_python';
 const MINDMAP = '_mindmap';
+const REVIEW = '_review';
+const PRACTICE = '_practice';
+const PLAY = '_play';
+const FOLDER = '_folder';
+const DICT = '_dictionary';
 
 const state = {
   data: { folders: [], terms: [] },
@@ -120,30 +141,6 @@ async function act(action, payload) {
 }
 
 // ---------- markdown ----------
-
-const PY_KEYWORDS = new Set(('False None True and as assert async await break case class continue def del elif else except ' +
-  'finally for from global if import in is lambda match nonlocal not or pass raise return try while with yield').split(' '));
-
-function highlightPython(code) {
-  const token = /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|[rbfuRBFU]{0,2}"(?:\\.|[^"\\\n])*"|[rbfuRBFU]{0,2}'(?:\\.|[^'\\\n])*')|(\b\d[\d_]*(?:\.\d+)?\b)|([A-Za-z_]\w*)/g;
-  let out = '';
-  let last = 0;
-  let previous = '';
-  let m;
-  while ((m = token.exec(code))) {
-    out += esc(code.slice(last, m.index));
-    const text = m[0];
-    if (m[1]) out += `<span class="c">${esc(text)}</span>`;
-    else if (m[2]) out += `<span class="s">${esc(text)}</span>`;
-    else if (m[3]) out += `<span class="n">${text}</span>`;
-    else if (PY_KEYWORDS.has(text)) out += `<span class="k">${text}</span>`;
-    else if (previous === 'def' || previous === 'class') out += `<span class="f">${text}</span>`;
-    else out += text;
-    previous = m[4] ? text : '';
-    last = token.lastIndex;
-  }
-  return out + esc(code.slice(last));
-}
 
 function codeBlock(code, lang) {
   const plain = lang && !/^(py|python)$/i.test(lang);
@@ -248,11 +245,17 @@ function renderMarkdown(source) {
 function summary(term) {
   const first = term.body.split(/\n\s*\n/)[0] || '';
   if (first.startsWith('```') || first.startsWith('![')) return '';
+  // Code spans keep their text as written, so `*args` stays *args.
+  const held = [];
   return first
+    .replace(/`([^`]+)`/g, (_, code) => `\u0000${held.push(code) - 1}\u0000`)
     .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2')
     .replace(/\[\[([^\]]+)\]\]/g, '$1')
     .replace(WEB_LINK, '$1')
-    .replace(/[`*]/g, '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1$2')
+    .replace(/[`]/g, '')
+    .replace(/\u0000(\d+)\u0000/g, (_, i) => held[Number(i)])
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -371,12 +374,16 @@ $('#fold-all')?.addEventListener('click', () => {
   renderTree();
 });
 
+const PAGE_LINKS = [['chart-link', CHART], ['python-link', PYTHON], ['mindmap-link', MINDMAP], ['review-link', REVIEW], ['practice-link', PRACTICE], ['play-link', PLAY]];
+
 function renderTree() {
   const query = state.filter.trim().toLowerCase();
-  $('#chart-link').classList.toggle('current', currentSlug() === CHART);
-  $('#python-link')?.classList.toggle('current', currentSlug() === PYTHON);
-  $('#mindmap-link')?.classList.toggle('current', currentSlug() === MINDMAP);
+  const here = currentSlug();
+  for (const [id, page] of PAGE_LINKS) $('#' + id)?.classList.toggle('current', here === page || here.startsWith(page + '/'));
+  $('#home-link')?.classList.toggle('current', here === '');
+  $('#dict-link')?.classList.toggle('current', here === DICT || (here !== '' && !here.startsWith('_')) || here.startsWith(FOLDER + '/'));
   paintFoldButton();
+  paintDue();
 
   if (query) {
     const names = (t) => [t.term, t.slug, ...t.aliases].map((s) => s.toLowerCase());
@@ -575,28 +582,215 @@ filterInput.addEventListener('keydown', (event) => {
 
 // ---------- main panel ----------
 
+// ---------- pages built from panels ----------
+
+const folderHref = (path) => `#/${FOLDER}/${encodeURIComponent(path)}`;
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const shortDate = (iso) => {
+  const d = iso ? new Date(iso + 'T12:00:00') : null;
+  return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
+};
+const termsUnder = (path) => state.data.terms.filter((t) => t.folder === path || t.folder.startsWith(path + '/'));
+const conceptsOf = (terms) => terms.map((t) => conceptOfTerm(t.slug));
+
+function crumbsFor(folder) {
+  const parts = folder ? folder.split('/') : [];
+  return [['Dictionary', '#/' + DICT], ...parts.map((part, i) => [part, folderHref(parts.slice(0, i + 1).join('/'))])];
+}
+
+// Terms mentioned (builds on, confused with, [[links]]) that have no entry yet, most mentioned first.
+function unwritten() {
+  const counts = new Map();
+  const note = (ref) => {
+    const name = ref.trim();
+    if (!name || resolve(name)) return;
+    const key = slugify(name);
+    const entry = counts.get(key) || { name, n: 0 };
+    entry.n += 1;
+    counts.set(key, entry);
+  };
+  for (const t of state.data.terms) {
+    t.builds_on.forEach(note);
+    t.confused_with.forEach(note);
+    for (const m of t.body.matchAll(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g)) note(m[1]);
+  }
+  return [...counts.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+}
+
+const missingItem = ({ name, n }) => ({
+  html: state.edit ? `<button type="button" class="unwritten" data-missing="${esc(name)}" title="Click to write it">${esc(name)}</button>` : `<span class="unwritten">${esc(name)}</span>`,
+  n: `${n}×`,
+});
+
+function learnTiles(d) {
+  const tile = (href, pic, name, sub) => `<a class="tile" href="${href}"><span class="tile-pic">${pic}</span><span class="tile-name">${name}</span><span class="tile-sub">${sub}</span></a>`;
+  const today = dueCount(d);
+  const stats = allPracticeStats();
+  const tried = OPS.filter((op) => stats[op.key]).length;
+  const avg = Math.round(OPS.reduce((n, op) => n + (stats[op.key] ? stats[op.key].level : 1), 0) / OPS.length);
+  const reviewNum = today.due || today.fresh;
+  return `<div class="tiles six">
+    ${tile('#/_review', `<span class="pic-num${today.due ? ' hot' : ''}">${reviewNum}</span><span class="pic-unit">${today.due ? 'due' : 'new'}</span>`, 'Review', `${today.due} due · ${today.fresh} new`)}
+    ${tile('#/_practice', `<span class="dots">${[1, 2, 3, 4, 5].map((n) => `<span class="${n <= avg ? 'on' : ''}"></span>`).join('')}</span>`, 'Practice', `${tried} of ${OPS.length} operations tried`)}
+    ${tile('#/_play/list', '<span class="pic-cells"><span>3</span><span>1</span><span>2</span><span class="new">5</span></span>', 'Lists playground', `${OPS.length} operations, step by step`)}
+    ${toolTiles(tile)}
+  </div>`;
+}
+
+// The three tools everyone sees.
+function toolTiles(tile) {
+  return `
+    ${tile('#/_python', '<span class="pic-code">&gt;&gt;&gt; <b>print(x)</b></span>', 'Python editor', 'Real Python in the browser')}
+    ${tile('#/_mindmap', '<svg width="64" height="40" viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 20 C28 20 30 9 40 9 M18 20 C28 20 30 31 40 31"/><rect x="2" y="14" width="18" height="12" rx="3" fill="var(--bg)"/><rect x="40" y="3" width="20" height="12" rx="3" fill="var(--bg)"/><rect x="40" y="25" width="20" height="12" rx="3" fill="var(--bg)"/></svg>', 'Mind map', 'Connect ideas')}
+    ${tile('#/_wordchart', '<span class="pic-words"><span style="font-size:22px">list</span><span style="font-size:13px">loop</span><span style="font-size:16px">str</span></span>', 'Word chart', `${plural(state.data.terms.length, 'term')} by use`)}`;
+}
+
+function roadmapHtml(d) {
+  const tops = new Map();
+  for (const t of state.data.terms) {
+    const top = (t.folder || '').split('/')[0];
+    tops.set(top, (tops.get(top) || []).concat(t));
+  }
+  let markedHere = false;
+  const stages = ROADMAP.map((st) => {
+    const terms = st.folders.flatMap((f) => tops.get(f) || []);
+    const concepts = [...conceptsOf(terms), ...(st.ops ? OPS.map((op) => conceptOfOp(op.key)) : [])];
+    const c = stageCounts(d, concepts);
+    const firstFolder = st.folders.find((f) => (tops.get(f) || []).length);
+    const href = firstFolder ? folderHref(firstFolder) : st.ops ? '#/_play/list' : '';
+    const learned = c.young + c.mature;
+    const here = !markedHere && c.total > 0 && learned / c.total < 0.8;
+    if (here) markedHere = true;
+    const sub = st.later && !c.total
+      ? esc(st.later)
+      : `${terms.length || !st.ops ? plural(terms.length, 'term') : ''}${st.ops ? `${terms.length ? ' + ' : ''}${OPS.length} list ops` : ''}<br>${learned}/${c.total} learned`;
+    return `<div class="stage${st.later && !c.total ? ' later' : ''}${here ? ' here' : ''}"${here ? ' title="You are here"' : ''}>
+      ${href ? `<a class="stage-name" href="${href}">${esc(st.name)}</a>` : `<span class="stage-name">${esc(st.name)}</span>`}
+      ${meter(c)}
+      <span class="stage-sub">${sub}</span>
+    </div>`;
+  });
+  return `<div class="road">${stages.join('')}</div>`;
+}
+
+function folderTiles(d) {
+  const top = state.data.folders.filter((f) => !f.includes('/'));
+  const loose = state.data.terms.filter((t) => !t.folder);
+  const tile = (path, name, terms) => {
+    const sorted = [...terms].sort(byName);
+    const shown = sorted.slice(0, 5);
+    return `<div class="ftile${terms.length ? '' : ' muted'}">
+      <div class="ftile-head">${path !== null ? `<a href="${folderHref(path)}">${esc(name)}</a>` : `<span>${esc(name)}</span>`}<span class="n">${plural(terms.length, 'term')}</span></div>
+      ${d ? meter(stageCounts(d, conceptsOf(terms))) : ''}
+      <div class="ftile-terms">${terms.length
+        ? shown.map((t) => linkTo(t)).join(', ') + (sorted.length > shown.length ? `, <a href="${folderHref(path)}">${sorted.length - shown.length} more</a>` : '')
+        : 'Empty'}</div>
+    </div>`;
+  };
+  return `<div class="ftiles">${top.map((f) => tile(f, f, termsUnder(f))).join('')}${loose.length ? tile(null, 'No folder', loose) : ''}</div>`;
+}
+
 function renderHome() {
   document.title = 'pyterms';
   const terms = state.data.terms;
-  const recent = [...terms]
-    .sort((a, b) => (b.added || '').localeCompare(a.added || '') || byName(a, b))
-    .slice(0, 15);
-  main.innerHTML = `<section class="home">
-    <h1>pyterms</h1>
-    <p class="lead">A plain dictionary of Python and computer science terms.</p>
-    <p class="meta">${terms.length} ${terms.length === 1 ? 'term' : 'terms'}</p>
-    ${recent.length ? `<h2>Recently added</h2>
-    <ul class="index">${recent.map((t) => `<li>${linkTo(t)}<span>${esc(summary(t))}</span></li>`).join('')}</ul>` : ''}
-  </section>`;
+  const d = deck();
+  const today = dueCount(d);
+  const lists = todayLists(d);
+  const weak = weakestConcepts(d, 5);
+  const recent = [...terms].sort((a, b) => (b.added || '').localeCompare(a.added || '') || byName(a, b)).slice(0, 8);
+  const missing = unwritten().slice(0, 8);
+  const random = terms.length ? terms[Math.floor(Math.random() * terms.length)] : null;
+
+  const dueItems = [
+    ...lists.due.slice(0, 8).map((g) => ({ href: g.href, text: g.title, n: g.n })),
+    ...(lists.fresh.length ? [{ heading: 'New today' }, ...lists.fresh.slice(0, 6).map((g) => ({ href: g.href, text: g.title, n: g.n }))] : []),
+  ];
+  const soon = Number.isFinite(lists.nextDue) ? ` Next card in ${formatWait(Math.max(0, lists.nextDue - Date.now()))}.` : '';
+
+  main.innerHTML = page({
+    crumbs: [['Home']],
+    actions: `${random ? `<a href="${hrefFor(random.slug)}" title="Open a term at random">Random term</a>` : ''}<a class="${today.due + today.fresh ? 'strong' : ''}" href="#/_review">Review${today.due + today.fresh ? ` ${today.due + today.fresh}` : ''}</a>`,
+    main: `
+      <h1 class="page-title">pyterms</h1>
+      <p class="summary-line">A plain dictionary of Python and computer science terms, and a place to practise them. <strong>${plural(terms.length, 'term')}</strong> · <strong>${plural(d.length, 'card')}</strong> · <strong>${OPS.length}</strong> list operations</p>
+      ${panel('Learn', learnTiles(d), { flush: true })}
+      ${panel('Roadmap', roadmapHtml(d), { flush: true, more: 'syntax to LeetCode' })}
+      ${panel('Folders', folderTiles(d), { flush: true, more: `<a href="#/${DICT}">All terms A–Z</a>` })}`,
+    rail: [
+      panel('Due today', list(dueItems, { empty: `Nothing due.${soon}` }), { more: today.due + today.fresh ? '<a href="#/_review">Start</a>' : '' }),
+      panel('Weakest concepts', list(weak.map((w) => ({ href: w.href, text: w.title, n: `${w.again + w.wrong + w.lapses}×` })), { numbered: true, empty: 'Concepts you miss will show up here, most missed first.' })),
+      panel('Recently added', list(recent.map((t) => ({ href: hrefFor(t.slug), text: t.term, title: summary(t), n: shortDate(t.added) })))),
+      missing.length ? panel('Not written yet', list(missing.map(missingItem)), { more: state.edit ? 'click to write' : 'mentioned' }) : '',
+    ].join(''),
+  });
+}
+
+// Every term A to Z, with its one-line definition and folder.
+function renderDictionary() {
+  document.title = 'Dictionary · pyterms';
+  const terms = [...state.data.terms].sort(byName);
+  const letterOf = (t) => (/^[a-z]/i.test(t.term) ? t.term[0].toUpperCase() : '#');
+  const groups = new Map();
+  for (const t of terms) groups.set(letterOf(t), (groups.get(letterOf(t)) || []).concat(t));
+  const letters = [...groups.keys()];
+  const tops = state.data.folders.filter((f) => !f.includes('/'));
+  const recent = [...state.data.terms].sort((a, b) => (b.added || '').localeCompare(a.added || '') || byName(a, b)).slice(0, 8);
+  const missing = unwritten().slice(0, 8);
+  const random = terms.length ? terms[Math.floor(Math.random() * terms.length)] : null;
+  main.innerHTML = page({
+    crumbs: [['Dictionary']],
+    actions: random ? `<a href="${hrefFor(random.slug)}" title="Open a term at random">Random term</a>` : '',
+    main: `
+      <h1 class="page-title">Dictionary</h1>
+      <p class="summary-line"><strong>${plural(terms.length, 'term')}</strong> in <strong>${plural(tops.length, 'folder')}</strong>, A to Z.</p>
+      <nav class="letters" aria-label="Jump to a letter">${letters.map((l) => `<button type="button" data-jump="${esc(l)}">${esc(l)}</button>`).join('')}</nav>
+      ${terms.length ? panel('All terms', letters.map((l) => `
+        <h3 class="letter" id="letter-${esc(l)}">${esc(l)}</h3>
+        <ul class="index">${groups.get(l).map((t) => `<li>${linkTo(t)}<span>${esc(summary(t)) || '<em>Not written yet</em>'}${t.folder ? ` <a class="where" href="${folderHref(t.folder)}">${esc(t.folder)}</a>` : ''}</span></li>`).join('')}</ul>`).join(''), { flush: true, cls: 'az' }) : '<p class="muted">No terms yet.</p>'}`,
+    rail: [
+      panel('Folders', list(tops.map((f) => ({ href: folderHref(f), text: f, n: termsUnder(f).length, muted: !termsUnder(f).length })))),
+      panel('Recently added', list(recent.map((t) => ({ href: hrefFor(t.slug), text: t.term, title: summary(t), n: shortDate(t.added) })))),
+      missing.length ? panel('Not written yet', list(missing.map(missingItem)), { more: state.edit ? 'click to write' : 'mentioned' }) : '',
+    ].join(''),
+  });
+}
+
+function renderFolder(path) {
+  const terms = termsUnder(path).sort(byName);
+  const name = path.split('/').pop();
+  document.title = `${name} · pyterms`;
+  const d = deck();
+  const concepts = conceptsOf(terms);
+  const c = stageCounts(d, concepts);
+  const subfolders = state.data.folders.filter((f) => f.startsWith(path + '/') && !f.slice(path.length + 1).includes('/'));
+  const others = state.data.folders.filter((f) => !f.includes('/'));
+  const due = c.due + c.new;
+  main.innerHTML = page({
+    crumbs: crumbsFor(path),
+    actions: terms.length ? `<a class="${due ? 'strong' : ''}" href="#/_review/${encodeURIComponent(concepts.join(','))}">Review this folder${due ? ` ${c.due + Math.min(c.new, 99)}` : ''}</a>` : '',
+    main: `
+      <h1 class="page-title">${esc(name)}</h1>
+      <p class="summary-line"><strong>${plural(terms.length, 'term')}</strong>${subfolders.length ? ` in ${plural(subfolders.length + 1, 'folder')}` : ''} · ${c.young + c.mature} of ${plural(c.total, 'card')} learned</p>
+      ${panel('Terms', terms.length
+        ? `<ul class="index flush-index">${terms.map((t) => `<li>${linkTo(t)}<span>${esc(summary(t)) || '<em>Not written yet</em>'}${t.folder !== path ? ` <span class="where">${esc(t.folder.slice(path.length + 1))}</span>` : ''}</span></li>`).join('')}</ul>`
+        : `<p class="panel-empty">No terms here yet.${state.edit ? ' Hover the folder in the sidebar and press + to add one.' : ''}</p>`, { flush: Boolean(terms.length) })}`,
+    rail: [
+      panel('Progress', `${meter(c)}<p class="small muted" style="margin-top:6px">${c.mature} known well · ${c.young} learned · ${c.learning} learning · ${c.new} not started</p>`),
+      subfolders.length ? panel('Folders inside', list(subfolders.map((f) => ({ href: folderHref(f), text: f.slice(path.length + 1), n: termsUnder(f).length })))) : '',
+      panel('All folders', list(others.map((f) => ({ href: folderHref(f), text: f, n: termsUnder(f).length, current: f === path.split('/')[0], muted: !termsUnder(f).length })))),
+    ].filter(Boolean).join(''),
+  });
 }
 
 function renderMissing(slug) {
   document.title = 'pyterms';
-  main.innerHTML = `<section>
-    <h1>${esc(slug)}</h1>
-    <p class="meta">There is no entry for this yet.</p>
-    ${state.edit ? `<p class="meta"><button type="button" data-missing="${esc(slug)}">Add it</button></p>` : ''}
-  </section>`;
+  main.innerHTML = page({
+    crumbs: [['Dictionary', '#/' + DICT], [slug]],
+    main: `<h1 class="page-title">${esc(slug)}</h1>
+      <p class="meta">There is no entry for this yet.</p>
+      ${state.edit ? `<p class="meta"><button type="button" data-missing="${esc(slug)}">Add it</button></p>` : ''}`,
+  });
 }
 
 function renderTerm(term) {
@@ -610,22 +804,66 @@ function renderTerm(term) {
   const metIn = /^https?:\/\/\S+$/.test(term.met_in)
     ? `<a href="${esc(term.met_in)}" rel="noopener">${esc(term.met_in.replace(/^https?:\/\/(www\.)?/, ''))}</a>`
     : esc(term.met_in);
-  const meta = term.met_in ? `First met in: ${metIn}` : '';
-  const body = term.body.trim()
-    ? renderMarkdown(term.body)
+  const { cards: own, rest } = splitCards(term.body);
+  const body = rest.trim()
+    ? renderMarkdown(rest)
     : `<p class="muted">${state.edit ? 'No definition yet. Use Edit to write one.' : 'Not written yet.'}</p>`;
+  const play = playgroundFor(term);
+  const d = deck();
+  const extras = termExtrasHtml(term, play, { deck: d, refLink });
+  const ownCards = own.length
+    ? `<details class="own-cards"><summary>Your cards (${own.length})</summary><dl>${own.map((c) => `<dt>${inline(c.q)}</dt><dd>${inline(c.a)}</dd>`).join('')}</dl></details>`
+    : '';
+  const concepts = conceptsFor(term, play);
+  const counts = stageCounts(d, concepts);
+  const waiting = counts.due + counts.new;
+  const op = play && play.kind === 'op' ? play.op : null;
+  const siblings = state.data.terms.filter((t) => t.folder === term.folder).sort(byName);
 
-  main.innerHTML = `<article class="entry">
-    ${term.folder ? `<p class="crumb">${esc(term.folder.split('/').join(' / '))}</p>` : ''}
-    <div class="entry-head">
-      <h1>${esc(term.term)}</h1>
-      ${state.edit ? '<button type="button" data-edit>Edit</button>' : ''}
-    </div>
-    ${term.aliases.length ? `<p class="aka">Also called ${term.aliases.map(esc).join(', ')}</p>` : ''}
-    <div class="body">${body}</div>
-    ${rels ? `<dl class="rels">${rels}</dl>` : ''}
-    ${meta ? `<p class="meta">${meta}</p>` : ''}
-  </article>`;
+  main.innerHTML = page({
+    cls: 'read',
+    crumbs: [...crumbsFor(term.folder), [term.term]],
+    actions: [
+      state.edit ? '<button type="button" data-edit>Edit</button>' : '',
+      counts.total ? `<a class="${counts.due ? 'strong' : ''}" href="#/_review/${encodeURIComponent(concepts.join(','))}">Review${waiting ? ` ${waiting}` : ''}</a>` : '',
+      op ? `<a href="#/_practice/${op.key}">Practice</a>` : play ? '<a href="#/_practice">Practice</a>' : '',
+    ].join(''),
+    main: `<article class="entry">
+      <div class="entry-head"><h1>${esc(term.term)}</h1></div>
+      ${term.aliases.length ? `<p class="aka">Also called ${term.aliases.map(esc).join(', ')}</p>` : ''}
+      <div class="body">${body}</div>
+      <div class="extras">${extras}${ownCards}</div>
+    </article>`,
+    rail: [
+      panel('Related', rels ? `<dl class="rail-rels rels-list">${rels}</dl>` : `<p class="panel-empty">No links yet.${state.edit ? ' Fill in Builds on in the editor.' : ''}</p>`),
+      panel('Study', studyHtml(d, concepts, { op })),
+      term.folder ? panel(`More in ${esc(term.folder.split('/').pop())}`, list(siblings.map((t) => ({ href: hrefFor(t.slug), text: t.term, current: t === term }))), { more: `<a href="${folderHref(term.folder)}">All</a>` }) : '',
+      term.met_in || term.added ? panel('About', `${term.added ? `<p class="small">Added ${esc(shortDate(term.added) || term.added)}</p>` : ''}${term.met_in ? `<p class="small">First met in: ${metIn}</p>` : ''}`) : '',
+    ].join(''),
+  });
+  mountTermExtras(main, play);
+}
+
+// ---------- learning ----------
+
+const deck = () => buildDeck(state.data.terms);
+
+function paintDue() {
+  const badge = $('#due-count');
+  if (!badge) return;
+  const { due, fresh } = dueCount(deck());
+  badge.textContent = due ? String(due) : fresh ? `+${fresh}` : '';
+  badge.title = `${due} due, ${fresh} new`;
+  badge.classList.toggle('has-due', due > 0);
+}
+
+// The page for a list operation can point at your own term about it.
+function notesFor(op) {
+  const mine = state.data.terms.find((t) => {
+    const play = playgroundFor(t);
+    return play && play.kind === 'op' && play.op.key === op.key;
+  });
+  return mine ? linkTo(mine) : '';
 }
 
 const folderOptions = (selected) =>
@@ -638,7 +876,7 @@ function renderEditor(term) {
   const field = (label, name, value) =>
     `<label>${label}<input name="${name}" value="${esc(value)}" autocomplete="off"></label>`;
 
-  main.innerHTML = `<form class="editor" data-slug="${esc(term.slug)}">
+  main.innerHTML = page({ cls: 'read', crumbs: [...crumbsFor(term.folder), [term.term, hrefFor(term.slug)], ['Editing']], main: `<form class="editor" data-slug="${esc(term.slug)}">
     <div class="two">
       ${field('Term', 'term', term.term)}
       <label>Folder<select name="folder">${folderOptions(term.folder)}</select></label>
@@ -656,19 +894,23 @@ function renderEditor(term) {
     ${field('Often confused with', 'confused_with', term.confused_with.join(', '))}
     ${field('Also called', 'aliases', term.aliases.join(', '))}
     ${field('First met in', 'met_in', term.met_in)}
+    <label>Playground
+      <input name="playground" value="${esc(term.playground || '')}" placeholder="list, or one operation such as list.append (optional)" autocomplete="off">
+    </label>
+    <p class="hint">Flashcards: your first paragraph becomes one. For more, add a <code>## Cards</code> section with <code>Q:</code> and <code>A:</code> lines.</p>
     <div class="actions">
       <button type="submit" class="primary">Save</button>
       <button type="button" data-cancel>Cancel</button>
       <button type="button" class="danger right" data-delete>Delete</button>
     </div>
-  </form>`;
+  </form>` });
   $(term.body.trim() ? 'input[name="term"]' : 'textarea', main).focus();
 }
 
 function renderChart() {
   document.title = 'Word chart · pyterms';
   const mode = state.chartMode;
-  main.innerHTML = `<section class="chart">
+  main.innerHTML = `<div class="page chart-page">${bar([['Word chart']])}<section class="chart">
     <div class="entry-head">
       <h1>Word chart</h1>
       <div class="seg" role="group" aria-label="What to chart">
@@ -678,7 +920,7 @@ function renderChart() {
     </div>
     <p class="meta" id="chart-note"></p>
     <div id="chart" class="wc"></div>
-  </section>`;
+  </section></div>`;
 
   const terms = state.data.terms;
   let words;
@@ -705,10 +947,33 @@ function renderChart() {
   if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(draw);
 }
 
+const under = (slug, page) => slug === page || slug.startsWith(page + '/');
+const after = (slug, page) => slug.slice(page.length + 1);
+
 function renderMain() {
   const slug = currentSlug();
   if (slug === CHART) return renderChart();
+  if (slug === DICT) return renderDictionary();
   if (slug === PYTHON) return renderPyEditor(main);
+  if (under(slug, REVIEW)) {
+    return renderReview(main, {
+      deck: deck(), filter: after(slug, REVIEW) || null, md: renderMarkdown, inline,
+      termFolder: (s) => (state.bySlug.get(s) || {}).folder || '',
+    });
+  }
+  if (under(slug, PRACTICE)) {
+    const key = after(slug, PRACTICE);
+    return renderPractice(main, { op: opByKey.has(key) ? key : null });
+  }
+  if (slug.startsWith(FOLDER + '/')) {
+    const path = after(slug, FOLDER);
+    if (state.data.folders.includes(path)) return renderFolder(path);
+  }
+  if (slug === PLAY) return renderPlayIndex(main);
+  if (slug === PLAY + '/list') return renderListPage(main, { termLink: (t) => refLink(t) });
+  if (slug.startsWith(PLAY + '/list/') && opByKey.has(after(slug, PLAY + '/list'))) {
+    return renderOpPage(main, opByKey.get(after(slug, PLAY + '/list')), { refLink, deck: deck(), notesFor });
+  }
   if (slug === MINDMAP) return renderMindMap(main, { termHref: (text) => { const t = resolve(text); return t ? hrefFor(t.slug) : null; } });
   if (!slug) return renderHome();
   const term = state.bySlug.get(slug) || state.byAlias.get(slug);
@@ -927,6 +1192,13 @@ main.addEventListener('click', async (event) => {
     return renderMain();
   }
 
+  const jump = target.closest('[data-jump]');
+  if (jump) {
+    const heading = document.getElementById(`letter-${jump.dataset.jump}`);
+    if (heading) heading.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    return;
+  }
+
   const missing = target.closest('[data-missing]');
   if (missing && state.edit) createMissing(missing.dataset.missing);
 });
@@ -937,7 +1209,7 @@ main.addEventListener('submit', async (event) => {
   event.preventDefault();
   const fields = new FormData(form);
   const payload = { slug: form.dataset.slug };
-  for (const key of ['term', 'folder', 'body', 'builds_on', 'confused_with', 'aliases', 'met_in']) {
+  for (const key of ['term', 'folder', 'body', 'builds_on', 'confused_with', 'aliases', 'met_in', 'playground']) {
     payload[key] = fields.get(key) || '';
   }
   try {
@@ -1014,9 +1286,7 @@ $('#nav-toggle').addEventListener('click', () => {
   else openNav();
 });
 
-$('#chart-link').addEventListener('click', closeNav);
-$('#python-link')?.addEventListener('click', closeNav);
-$('#mindmap-link')?.addEventListener('click', closeNav);
+for (const [id] of [...PAGE_LINKS, ['home-link'], ['dict-link']]) $('#' + id)?.addEventListener('click', closeNav);
 
 window.addEventListener('hashchange', () => {
   const slug = currentSlug();
@@ -1032,6 +1302,9 @@ window.addEventListener('hashchange', () => {
   main.scrollTop = 0;
 });
 
+store.onChange(() => paintDue());
+setInterval(paintDue, 60 * 1000);
+
 async function start() {
   loadCollapsed();
   try {
@@ -1043,6 +1316,7 @@ async function start() {
   document.body.classList.toggle('editing', state.edit);
   $('#add-bar').hidden = !state.edit;
   $('#mode').hidden = !state.edit;
+  $('#mode-tag').hidden = !state.edit;
 
   try {
     await loadData();

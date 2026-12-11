@@ -1,27 +1,254 @@
 {
  "folders": [
+  "algorithms",
   "basics",
   "control flow",
   "control flow/loops",
   "data structures",
+  "errors",
+  "files",
   "functions",
+  "input and output",
   "modules",
   "oop",
+  "operators",
   "primitive types",
   "running code",
   "syntax"
  ],
  "terms": [
   {
-   "added": "2026-12-07",
-   "aliases": [],
-   "body": "assert is a Python keyword used to check whether a condition is true.\n\nIf the condition is True, the program continues.\nIf the condition is False, Python raises an AssertionError, with your message if you gave one.\n\n```python\nx = 3\nassert x > 5, \"x must be greater than 5\"   # AssertionError: x must be greater than 5\n```",
+   "added": "2026-12-11",
+   "aliases": [
+    "running total",
+    "accumulator pattern",
+    "counter"
+   ],
+   "body": "A variable you set before a loop and update on every round, to build up an answer.\n\n```python\ntotal = 0                 # start\nfor n in [4, 7, 1]:\n    total += n            # update\nprint(total)              # 12\n\ncount = 0\nfor ch in \"banana\":\n    if ch == \"a\":\n        count += 1\nprint(count)              # 3\n```\n\nRead more: [Python from Scratch 10: Iteration using for](https://open.cs.uwaterloo.ca/python-from-scratch/10/)",
+   "builds_on": [
+    "loop",
+    "augmented assignment"
+   ],
+   "confused_with": [],
+   "folder": "control flow/loops",
+   "met_in": "",
+   "playground": "",
+   "slug": "accumulator",
+   "term": "accumulator"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "algorithms"
+   ],
+   "body": "A precise, step-by-step method for solving a problem, clear enough that a computer (or a person) can follow it without guessing.\n\n```python\n# find the largest number\nnums = [4, 9, 2]\nbest = nums[0]          # 1. assume the first one is the largest\nfor n in nums:          # 2. look at each number\n    if n > best:        # 3. if it beats the best so far,\n        best = n        # 4. remember it\nbest                    # 9\n```\n\nRead more: [W3Schools: Python DSA](https://www.w3schools.com/python/python_dsa.asp)",
    "builds_on": [],
    "confused_with": [],
-   "folder": "basics",
+   "folder": "algorithms",
    "met_in": "",
+   "playground": "",
+   "slug": "algorithm",
+   "term": "algorithm"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "*args",
+    "**kwargs"
+   ],
+   "body": "`*args` collects any number of extra positional arguments into a tuple; `**kwargs` collects extra keyword arguments into a dictionary.\n\n```python\ndef show(*args, **kwargs):\n    print(args, kwargs)\n\nshow(1, 2, color=\"red\")    # (1, 2) {'color': 'red'}\n```\n\nThe names args and kwargs are only a habit. The `*` and `**` do the work.\n\nRead more: [W3Schools: *args / **kwargs](https://www.w3schools.com/python/python_args_kwargs.asp) · [Python tutorial 4.9.4: Arbitrary argument lists](https://docs.python.org/3/tutorial/controlflow.html#arbitrary-argument-lists)",
+   "builds_on": [
+    "argument",
+    "keyword argument"
+   ],
+   "confused_with": [],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "args-and-kwargs",
+   "term": "*args and **kwargs"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "arguments",
+    "arg"
+   ],
+   "body": "A value you pass into a function when you call it. It is assigned to the matching [[parameter]].\n\n```python\nprint(\"hi\", 42)        # two arguments\nlen([1, 2, 3])         # one argument: gives 3\nround(3.14159, 2)      # 3.14: the number, then how many decimals\n```\n\nRead more: [W3Schools: Arguments](https://www.w3schools.com/python/python_arguments.asp) · [CS Circles 2: Functions](https://cscircles.cemc.uwaterloo.ca/2-functions/)",
+   "builds_on": [
+    "function",
+    "function call"
+   ],
+   "confused_with": [
+    "parameter"
+   ],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "argument",
+   "term": "argument"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "math operators",
+    "maths operators"
+   ],
+   "body": "The math operators: `+` add, `-` subtract, `*` multiply, `/` divide, `//` divide and round down, `%` remainder, `**` power.\n\n```python\n7 + 2     # 9\n7 - 2     # 5\n7 * 2     # 14\n7 / 2     # 3.5: / always gives a float\n7 // 2    # 3: floor division\n7 % 2     # 1: the remainder\n7 ** 2    # 49: power\n```\n\nRead more: [W3Schools: Arithmetic Operators](https://www.w3schools.com/python/python_operators_arithmetic.asp) · [Python tutorial 3.1.1: Numbers](https://docs.python.org/3/tutorial/introduction.html#numbers) · [CS Circles 7B: Math](https://cscircles.cemc.uwaterloo.ca/7b-math/)",
+   "builds_on": [
+    "operator"
+   ],
+   "confused_with": [],
+   "folder": "operators",
+   "met_in": "",
+   "playground": "",
+   "slug": "arithmetic-operators",
+   "term": "arithmetic operators"
+  },
+  {
+   "added": "2026-12-07",
+   "aliases": [
+    "AssertionError"
+   ],
+   "body": "assert is a Python keyword used to check whether a condition is true.\n\nIf the condition is True, the program continues.\nIf the condition is False, Python raises an AssertionError, with your message if you gave one.\n\n```python\nx = 3\nassert x > 5, \"x must be greater than 5\"   # AssertionError: x must be greater than 5\n```",
+   "builds_on": [
+    "condition",
+    "exception"
+   ],
+   "confused_with": [],
+   "folder": "errors",
+   "met_in": "",
+   "playground": "",
    "slug": "assert",
    "term": "assert"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "assignment operator",
+    "assign"
+   ],
+   "body": "Giving a name a value with `=`. Python works out the right side first, then makes the name on the left refer to the result.\n\n```python\nx = 4          # x refers to 4\nx = x + 1      # right side first: 4 + 1, then x refers to 5\na, b = 1, 2    # two names at once\n```\n\n`=` means \"make this name refer to\", not \"is equal to\". To compare, use `==` ([[comparison operators]]).\n\nRead more: [CS Circles 1: Variables](https://cscircles.cemc.uwaterloo.ca/1-variables/) · [W3Schools: Assign Multiple Values](https://www.w3schools.com/python/python_variables_multiple.asp)",
+   "builds_on": [
+    "variables"
+   ],
+   "confused_with": [
+    "comparison operators"
+   ],
+   "folder": "basics",
+   "met_in": "",
+   "playground": "",
+   "slug": "assignment",
+   "term": "assignment"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "attributes",
+    "property",
+    "instance variable"
+   ],
+   "body": "A value stored on an object, reached with a dot: object.name.\n\n```python\nclass Point:\n    def __init__(self, x, y):\n        self.x = x      # x and y become attributes\n        self.y = y\n\np = Point(3, 4)\np.x                     # 3\np.y = 10                # attributes can be changed\n```\n\nRead more: [W3Schools: Class Properties](https://www.w3schools.com/python/python_class_properties.asp)",
+   "builds_on": [
+    "object"
+   ],
+   "confused_with": [],
+   "folder": "oop",
+   "met_in": "",
+   "playground": "",
+   "slug": "attribute",
+   "term": "attribute"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "attribute error"
+   ],
+   "body": "Raised when you ask an object for an attribute or method it doesn't have.\n\n```python\nnums = [1, 2]\nnums.push(3)         # AttributeError, because lists have append, not push\n\"hi\".append(\"!\")     # AttributeError, because strings have no append\n```\n\nRead more: [W3Schools: Built-in Exceptions](https://www.w3schools.com/python/python_ref_exceptions.asp)",
+   "builds_on": [
+    "exception",
+    "attribute"
+   ],
+   "confused_with": [],
+   "folder": "errors",
+   "met_in": "",
+   "playground": "",
+   "slug": "attributeerror",
+   "term": "AttributeError"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "+=",
+    "compound assignment",
+    "assignment operators"
+   ],
+   "body": "A shortcut that updates a variable using its own value: `x += 1` means `x = x + 1`.\n\n```python\nscore = 10\nscore += 5     # 15\nscore -= 3     # 12\nscore *= 2     # 24\n```\n\nOn a list, `+=` adds the items to the same list, like extend.\n\nRead more: [W3Schools: Assignment Operators](https://www.w3schools.com/python/python_operators_assign.asp)",
+   "builds_on": [
+    "assignment",
+    "arithmetic operators"
+   ],
+   "confused_with": [],
+   "folder": "operators",
+   "met_in": "",
+   "playground": "",
+   "slug": "augmented-assignment",
+   "term": "augmented assignment"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "base cases"
+   ],
+   "body": "The simplest version of a problem: the one a recursive function answers straight away instead of calling itself again.\n\n```python\ndef factorial(n):\n    if n <= 1:                    # base case\n        return 1\n    return n * factorial(n - 1)   # recursive case\n\nfactorial(5)                      # 120\n```\n\nRead more: [CS Circles 16: Recursion](https://cscircles.cemc.uwaterloo.ca/16-recursion/)",
+   "builds_on": [
+    "recursion"
+   ],
+   "confused_with": [],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "base-case",
+   "term": "base case"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "time complexity",
+    "complexity",
+    "O(n)",
+    "space complexity",
+    "efficiency"
+   ],
+   "body": "A way of saying how the work a piece of code does grows as its input grows. O(1) stays the same however big the input is, O(n) grows in step with it, O(n²) grows with its square.\n\n```python\nnums = list(range(1000))\nnums[500]         # O(1): one step, however long the list\n500 in nums       # O(n): may check every item\nfor a in nums:    # O(n²): n rounds of n steps each\n    for b in nums:\n        pass\n```\n\nEach list operation in the Playground shows its time.\n\nRead more: [CS Circles 18: Efficiency](https://cscircles.cemc.uwaterloo.ca/18-efficiency/)",
+   "builds_on": [
+    "algorithm"
+   ],
+   "confused_with": [],
+   "folder": "algorithms",
+   "met_in": "",
+   "playground": "",
+   "slug": "big-o-notation",
+   "term": "big O notation"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "bisection"
+   ],
+   "body": "Finding a value in a sorted list by checking the middle and throwing away the half it can't be in, again and again. O(log n): a million sorted items take at most 20 checks.\n\n```python\ndef binary_search(items, target):\n    lo, hi = 0, len(items) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if items[mid] == target:\n            return mid\n        if items[mid] < target:\n            lo = mid + 1      # it must be in the right half\n        else:\n            hi = mid - 1      # it must be in the left half\n    return -1\n\nbinary_search([1, 3, 5, 7, 9], 7)    # 3\n```\n\nRead more: [W3Schools: Binary Search](https://www.w3schools.com/python/python_dsa_binarysearch.asp) · [PracticePython 20: Element Search](https://practicepython.org/exercise/2014/11/11/20-element-search.html)",
+   "builds_on": [
+    "algorithm",
+    "index"
+   ],
+   "confused_with": [
+    "linear search"
+   ],
+   "folder": "algorithms",
+   "met_in": "",
+   "playground": "",
+   "slug": "binary-search",
+   "term": "binary search"
   },
   {
    "added": "2026-12-07",
@@ -35,6 +262,7 @@
    "confused_with": [],
    "folder": "primitive types",
    "met_in": "W3Schools: Python Data Types",
+   "playground": "",
    "slug": "boolean",
    "term": "boolean"
   },
@@ -50,8 +278,41 @@
    ],
    "folder": "control flow/loops",
    "met_in": "",
+   "playground": "",
    "slug": "break",
    "term": "break"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "bugs"
+   ],
+   "body": "A mistake in a program that makes it give wrong answers, crash, or both.\n\n```python\ndef average(nums):\n    return sum(nums) / 2     # bug: only right when there are two numbers\n\naverage([2, 4])        # 3.0: looks fine\naverage([2, 4, 6])     # 6.0: wrong, should be 4.0\n```\n\nSome bugs crash with an [[exception]]. The sneakier ones run fine and give wrong answers.\n\nRead more: [CS Circles 6D: Debug](https://cscircles.cemc.uwaterloo.ca/6d-design/)",
+   "builds_on": [],
+   "confused_with": [],
+   "folder": "errors",
+   "met_in": "",
+   "playground": "",
+   "slug": "bug",
+   "term": "bug"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "built-in functions",
+    "builtins",
+    "built-in"
+   ],
+   "body": "A function that comes with Python, ready to use without importing anything: print, input, len, int, str, type, range, sorted, sum, max, min, abs and round, among others.\n\n```python\nlen(\"hello\")     # 5\nmax(3, 9, 2)     # 9\nabs(-7)          # 7\ntype(3.5)        # <class 'float'>\n```\n\nRead more: [Python from Scratch 2: Built-in functions](https://open.cs.uwaterloo.ca/python-from-scratch/2/) · [W3Schools: Built-in Functions](https://www.w3schools.com/python/python_ref_functions.asp)",
+   "builds_on": [
+    "function"
+   ],
+   "confused_with": [],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "built-in-function",
+   "term": "built-in function"
   },
   {
    "added": "2026-12-06",
@@ -64,8 +325,82 @@
    "confused_with": [],
    "folder": "basics",
    "met_in": "",
+   "playground": "",
    "slug": "bytecode",
    "term": "bytecode"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "classes"
+   ],
+   "body": "A blueprint for a new kind of object: it says what data each object holds and what it can do.\n\n```python\nclass Dog:\n    def __init__(self, name):\n        self.name = name                 # data each dog holds\n\n    def speak(self):                     # something each dog can do\n        return self.name + \" says woof\"\n\nrex = Dog(\"Rex\")                         # make an object from the class\nrex.speak()                              # 'Rex says woof'\n```\n\nRead more: [Python tutorial 9.3: A first look at classes](https://docs.python.org/3/tutorial/classes.html#a-first-look-at-classes) · [W3Schools: Classes/Objects](https://www.w3schools.com/python/python_classes.asp) · [Python from Scratch 11: Objects](https://open.cs.uwaterloo.ca/python-from-scratch/11/)",
+   "builds_on": [
+    "object"
+   ],
+   "confused_with": [
+    "instance"
+   ],
+   "folder": "oop",
+   "met_in": "",
+   "playground": "",
+   "slug": "class",
+   "term": "class"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "block",
+    "blocks"
+   ],
+   "body": "Lines indented together under a line that ends with a colon. The block belongs to that line: it runs as part of the if, loop or function above it.\n\n```python\ndef greet(name):           # the colon starts a block\n    message = \"Hi \" + name\n    print(message)         # same indent: same block\ngreet(\"Ada\")               # back at the left edge: outside the block\n```\n\nRead more: [Python tutorial 4.1: if](https://docs.python.org/3/tutorial/controlflow.html#if-statements)",
+   "builds_on": [
+    "indentation"
+   ],
+   "confused_with": [],
+   "folder": "syntax",
+   "met_in": "",
+   "playground": "",
+   "slug": "code-block",
+   "term": "code block"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "comments"
+   ],
+   "body": "A note in your code that Python ignores. It starts with `#` and runs to the end of the line.\n\n```python\n# This whole line is a comment\nprice = 10      # a comment after some code\n# print(\"off\")  commented-out code doesn't run\n```\n\nWrite comments for people: why the code does something, not what each line obviously does.\n\nRead more: [W3Schools: Comments](https://www.w3schools.com/python/python_comments.asp) · [CS Circles 3: Comments, Quotes](https://cscircles.cemc.uwaterloo.ca/3-comments-literals/)",
+   "builds_on": [],
+   "confused_with": [
+    "docstring"
+   ],
+   "folder": "syntax",
+   "met_in": "",
+   "playground": "",
+   "slug": "comment",
+   "term": "comment"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "==",
+    "!=",
+    "comparison",
+    "relational operators"
+   ],
+   "body": "Operators that compare two values and give a [[boolean]]: `==` equal, `!=` not equal, `<`, `>`, `<=` and `>=`.\n\n```python\n3 == 3        # True\n3 != 4        # True\n\"a\" < \"b\"     # True: strings compare letter by letter\n2 < 5 < 9     # True: comparisons can be chained\n```\n\n`==` asks a question; a single `=` gives a name a value ([[assignment]]).\n\nRead more: [W3Schools: Comparison Operators](https://www.w3schools.com/python/python_operators_comparison.asp) · [Python from Scratch 5: Booleans](https://open.cs.uwaterloo.ca/python-from-scratch/5/)",
+   "builds_on": [
+    "operator",
+    "boolean"
+   ],
+   "confused_with": [
+    "assignment"
+   ],
+   "folder": "operators",
+   "met_in": "",
+   "playground": "",
+   "slug": "comparison-operators",
+   "term": "comparison operators"
   },
   {
    "added": "2026-12-06",
@@ -79,8 +414,65 @@
    ],
    "folder": "basics",
    "met_in": "",
+   "playground": "",
    "slug": "compiler",
    "term": "compiler"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "conditions",
+    "boolean expression"
+   ],
+   "body": "An expression that Python treats as True or False to decide what to do next, in an if or a while.\n\n```python\nx = 4\nx > 3                  # True\nx % 2 == 0 and x < 10  # True\nif x:                  # any value works: 0 counts as False, other numbers as True\n    print(\"not zero\")\n```\n\nRead more: [Python tutorial 5.7: More on conditions](https://docs.python.org/3/tutorial/datastructures.html#more-on-conditions) · [Python from Scratch 5: Booleans](https://open.cs.uwaterloo.ca/python-from-scratch/5/)",
+   "builds_on": [
+    "boolean",
+    "expression"
+   ],
+   "confused_with": [],
+   "folder": "control flow",
+   "met_in": "",
+   "playground": "",
+   "slug": "condition",
+   "term": "condition"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "ternary operator",
+    "shorthand if",
+    "inline if"
+   ],
+   "body": "An if/else squeezed into one expression: `value_if_true if condition else value_if_false`.\n\n```python\nage = 20\nlabel = \"adult\" if age >= 18 else \"minor\"    # 'adult'\n```\n\nGood for picking between two values. Use a normal [[if statement]] for anything longer.\n\nRead more: [W3Schools: Shorthand If](https://www.w3schools.com/python/python_if_shorthand.asp)",
+   "builds_on": [
+    "if statement",
+    "expression"
+   ],
+   "confused_with": [],
+   "folder": "control flow",
+   "met_in": "",
+   "playground": "",
+   "slug": "conditional-expression",
+   "term": "conditional expression"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "__init__",
+    "initializer",
+    "init"
+   ],
+   "body": "The `__init__` method: Python runs it automatically when you make a new object, to give it its starting attributes.\n\n```python\nclass Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\nacct = Account(\"Ada\")     # runs __init__ with owner=\"Ada\"\nacct.balance              # 0\n```\n\nStrictly, `__init__` sets up an object that `__new__` has already created, but in everyday Python it is the constructor.\n\nRead more: [W3Schools: __init__ Method](https://www.w3schools.com/python/python_class_init.asp) · [Python tutorial 9.3: A first look at classes](https://docs.python.org/3/tutorial/classes.html#a-first-look-at-classes)",
+   "builds_on": [
+    "class",
+    "method"
+   ],
+   "confused_with": [],
+   "folder": "oop",
+   "met_in": "",
+   "playground": "",
+   "slug": "constructor",
+   "term": "constructor"
   },
   {
    "added": "2026-12-07",
@@ -94,6 +486,7 @@
    ],
    "folder": "control flow/loops",
    "met_in": "",
+   "playground": "",
    "slug": "continue",
    "term": "continue"
   },
@@ -103,13 +496,82 @@
     "type",
     "data types"
    ],
-   "body": "The kind of value something is. It decides what you can do with it: you can add two numbers, but not a number and a string.\n\nThe main built-in types: [[string]], [[integer]], [[float]], [[boolean]], [[list]], [[tuple]], [[dictionary]], [[set]], [[range]] and [[None]].\n\n```python\ntype(3.14)     # <class 'float'>\n\"5\" + 5        # TypeError: can't add a str and an int\n```",
+   "body": "The kind of value something is. It decides what you can do with it: you can add two numbers, but not a number and a string.\n\nThe main built-in types: [[string]], [[integer]], [[float]], [[boolean]], [[list]], [[tuple]], [[dictionary]], [[set]], [[range]] and [[None]].\n\n```python\ntype(3.14)     # <class 'float'>\n\"5\" + 5        # TypeError, because a str and an int can't be added\n```",
    "builds_on": [],
    "confused_with": [],
    "folder": "basics",
    "met_in": "W3Schools: Python Data Types",
+   "playground": "",
    "slug": "data-type",
    "term": "data type"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "datetime",
+    "dates"
+   ],
+   "body": "A [[standard library]] module for dates and times.\n\n```python\nfrom datetime import date\ntoday = date.today()\ntoday.year                              # this year, such as 2026\ndate(2027, 1, 1) - date(2026, 12, 25)   # datetime.timedelta(days=7)\n```\n\nRead more: [W3Schools: Dates](https://www.w3schools.com/python/python_datetime.asp) · [PracticePython 39: Character Input Datetime](https://practicepython.org/exercise/2022/03/20/39-character-input-datetime.html)",
+   "builds_on": [
+    "module"
+   ],
+   "confused_with": [],
+   "folder": "modules",
+   "met_in": "",
+   "playground": "",
+   "slug": "datetime-module",
+   "term": "datetime module"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "debug"
+   ],
+   "body": "Finding and fixing [[bug|bugs]]. Make the bug happen every time, print the values that matter, compare them with what you expected, and narrow down the first line where they go wrong.\n\n```python\ndef average(nums):\n    total = sum(nums)\n    print(\"total:\", total, \"count:\", len(nums))   # a debugging print\n    return total / len(nums)\n```\n\nTake debugging prints out once the bug is fixed.\n\nRead more: [CS Circles 6D: Debug](https://cscircles.cemc.uwaterloo.ca/6d-design/) · [Python from Scratch 7: Building better programs](https://open.cs.uwaterloo.ca/python-from-scratch/7/)",
+   "builds_on": [
+    "bug"
+   ],
+   "confused_with": [],
+   "folder": "errors",
+   "met_in": "",
+   "playground": "",
+   "slug": "debugging",
+   "term": "debugging"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "function definition",
+    "define"
+   ],
+   "body": "The [[keyword]] that starts a function definition: def, the name, the parameters in brackets, a colon, then the indented body.\n\n```python\ndef greet(name):          # def name(parameters):\n    print(\"Hi\", name)     # the body\n\ngreet(\"Ada\")              # Hi Ada\n```\n\nDefining a function only stores it. Nothing in the body runs until you call it.\n\nRead more: [Python tutorial 4.8: Defining functions](https://docs.python.org/3/tutorial/controlflow.html#defining-functions) · [CS Circles 10: def](https://cscircles.cemc.uwaterloo.ca/10-def/)",
+   "builds_on": [
+    "function",
+    "code block"
+   ],
+   "confused_with": [],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "def",
+   "term": "def"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "default parameter",
+    "default value"
+   ],
+   "body": "A parameter given a value in the def line, so callers can leave it out.\n\n```python\ndef greet(name, greeting=\"Hello\"):\n    return f\"{greeting}, {name}\"\n\ngreet(\"Ada\")          # 'Hello, Ada'\ngreet(\"Ada\", \"Hi\")    # 'Hi, Ada'\n```\n\nDon't use a list or dictionary as a default: the same one is shared between calls. Use None and make a new one inside.\n\nRead more: [Python tutorial 4.9.1: Default arguments](https://docs.python.org/3/tutorial/controlflow.html#default-argument-values)",
+   "builds_on": [
+    "parameter"
+   ],
+   "confused_with": [],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "default-argument",
+   "term": "default argument"
   },
   {
    "added": "2026-12-07",
@@ -123,8 +585,48 @@
    "confused_with": [],
    "folder": "data structures",
    "met_in": "W3Schools: Python Data Types",
+   "playground": "",
    "slug": "dictionary",
    "term": "dictionary"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "docstrings",
+    "documentation string"
+   ],
+   "body": "A string on the first line inside a function, class or module that says what it does. help() shows it.\n\n```python\ndef area(r):\n    \"\"\"Return the area of a circle with radius r.\"\"\"\n    return 3.14159 * r ** 2\n\narea.__doc__     # 'Return the area of a circle with radius r.'\n```\n\nRead more: [Python tutorial 4.9.7: Docstrings](https://docs.python.org/3/tutorial/controlflow.html#documentation-strings)",
+   "builds_on": [
+    "function",
+    "string"
+   ],
+   "confused_with": [
+    "comment"
+   ],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "docstring",
+   "term": "docstring"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "magic method",
+    "special method",
+    "dunder"
+   ],
+   "body": "A method whose name starts and ends with two underscores, such as `__init__`, `__str__` or `__len__`. Python calls them for you when built-in syntax is used on your object.\n\n```python\nclass Bag:\n    def __init__(self, items):\n        self.items = items\n\n    def __len__(self):          # used by len()\n        return len(self.items)\n\n    def __str__(self):          # used by print() and str()\n        return f\"Bag of {len(self)}\"\n\nb = Bag([\"pen\", \"key\"])\nlen(b)                          # 2\nprint(b)                        # Bag of 2\n```\n\nRead more: [W3Schools: Magic Methods](https://www.w3schools.com/python/python_magic_methods.asp)",
+   "builds_on": [
+    "method",
+    "class"
+   ],
+   "confused_with": [],
+   "folder": "oop",
+   "met_in": "",
+   "playground": "",
+   "slug": "dunder-method",
+   "term": "dunder method"
   },
   {
    "added": "2026-12-07",
@@ -137,8 +639,162 @@
    "confused_with": [],
    "folder": "basics",
    "met_in": "W3Schools: Python Data Types",
+   "playground": "",
    "slug": "dynamic-typing",
    "term": "dynamic typing"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "else if"
+   ],
+   "body": "Short for \"else if\": another condition, checked only when every condition above it was False.\n\n```python\nscore = 72\nif score >= 90:\n    grade = \"A\"\nelif score >= 70:\n    grade = \"B\"      # this one runs, and the rest are skipped\nelif score >= 50:\n    grade = \"C\"\nelse:\n    grade = \"F\"\n```\n\nPython checks from the top and runs only the first branch whose condition is True.\n\nRead more: [W3Schools: Elif](https://www.w3schools.com/python/python_if_elif.asp) · [Python from Scratch 6: Branching](https://open.cs.uwaterloo.ca/python-from-scratch/6/)",
+   "builds_on": [
+    "if statement"
+   ],
+   "confused_with": [],
+   "folder": "control flow",
+   "met_in": "",
+   "playground": "",
+   "slug": "elif",
+   "term": "elif"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "else clause"
+   ],
+   "body": "The part of an if that runs when none of the conditions above it were True. It has no condition of its own.\n\n```python\nn = 7\nif n % 2 == 0:\n    print(\"even\")\nelse:\n    print(\"odd\")      # runs\n```\n\nRead more: [W3Schools: Else](https://www.w3schools.com/python/python_if_else.asp) · [CS Circles 9: Else, And, Or, Not](https://cscircles.cemc.uwaterloo.ca/9-else-and-or-not/)",
+   "builds_on": [
+    "if statement"
+   ],
+   "confused_with": [],
+   "folder": "control flow",
+   "met_in": "",
+   "playground": "",
+   "slug": "else",
+   "term": "else"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "enumerate"
+   ],
+   "body": "Gives you each item together with its [[index]] while you loop.\n\n```python\nfor i, fruit in enumerate([\"apple\", \"pear\"]):\n    print(i, fruit)      # 0 apple, then 1 pear\n```\n\nEasier and safer than looping over range(len(items)).\n\nRead more: [Python tutorial 5.6: Looping techniques](https://docs.python.org/3/tutorial/datastructures.html#looping-techniques)",
+   "builds_on": [
+    "for loop",
+    "index"
+   ],
+   "confused_with": [],
+   "folder": "control flow/loops",
+   "met_in": "",
+   "playground": "",
+   "slug": "enumerate",
+   "term": "enumerate()"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "escape sequence",
+    "escape characters"
+   ],
+   "body": "A backslash (`\\`) followed by a character, standing for something you can't type directly inside quotes.\n\n```python\nprint(\"one\\ntwo\")          # \\n starts a new line\nprint(\"a\\tb\")              # \\t is a tab\nprint(\"She said \\\"hi\\\"\")   # \\\" is a quote that doesn't end the string\nprint(\"C:\\\\folder\")        # \\\\ is one backslash\n```\n\nRead more: [W3Schools: Escape Characters](https://www.w3schools.com/python/python_strings_escape.asp)",
+   "builds_on": [
+    "string"
+   ],
+   "confused_with": [],
+   "folder": "primitive types",
+   "met_in": "",
+   "playground": "",
+   "slug": "escape-character",
+   "term": "escape character"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "error"
+   ],
+   "body": "An error that happens while a program runs. Python stops and prints a [[traceback]], unless your code catches it with [[try and except]].\n\n```python\n10 / 0         # ZeroDivisionError\nint(\"ten\")     # ValueError\n[1, 2][5]      # IndexError\n```\n\nEach kind of problem has its own type, such as [[TypeError]] or [[KeyError]]. A [[SyntaxError]] is different: it stops the file before anything runs.\n\nRead more: [Python tutorial 8.2: Exceptions](https://docs.python.org/3/tutorial/errors.html#exceptions) · [CS Circles 1E: Errors](https://cscircles.cemc.uwaterloo.ca/1e-errors/) · [W3Schools: Built-in Exceptions](https://www.w3schools.com/python/python_ref_exceptions.asp)",
+   "builds_on": [],
+   "confused_with": [
+    "SyntaxError"
+   ],
+   "folder": "errors",
+   "met_in": "",
+   "playground": "",
+   "slug": "exception",
+   "term": "exception"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "**",
+    "power",
+    "exponentiation"
+   ],
+   "body": "Raising a number to a power, written `**`.\n\n```python\n2 ** 3      # 8\n9 ** 0.5    # 3.0: the square root\n2 ** -1     # 0.5\n2 ^ 3       # 1: ^ is a different operator (bitwise XOR), not a power\n```\n\nRead more: [W3Schools: Arithmetic Operators](https://www.w3schools.com/python/python_operators_arithmetic.asp)",
+   "builds_on": [
+    "arithmetic operators"
+   ],
+   "confused_with": [],
+   "folder": "operators",
+   "met_in": "",
+   "playground": "",
+   "slug": "exponent",
+   "term": "exponent"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "expressions"
+   ],
+   "body": "Any piece of code that Python can work out to a single [[value]].\n\n```python\n2 + 3            # 5\nlen(\"hi\") * 10   # 20\n\"py\" + \"thon\"    # 'python'\n7 > 3            # True\n```\n\nExpressions sit inside [[statement|statements]]: in `y = x + 1`, the expression is `x + 1`.\n\nRead more: [Python tutorial 3.1: Python as a calculator](https://docs.python.org/3/tutorial/introduction.html#using-python-as-a-calculator)",
+   "builds_on": [
+    "value"
+   ],
+   "confused_with": [
+    "statement"
+   ],
+   "folder": "syntax",
+   "met_in": "",
+   "playground": "",
+   "slug": "expression",
+   "term": "expression"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "formatted string literal",
+    "f string",
+    "string formatting"
+   ],
+   "body": "A string with f before the quotes. Anything inside {curly brackets} is worked out and put into the text.\n\n```python\nname, age = \"Ada\", 36\nf\"{name} is {age}\"         # 'Ada is 36'\nf\"{age + 1} next year\"     # '37 next year'\nf\"{3.14159:.2f}\"           # '3.14': two decimal places\n```\n\nRead more: [Python tutorial 7.1.1: f-strings](https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals) · [W3Schools: Format Strings](https://www.w3schools.com/python/python_strings_format.asp) · [PracticePython 38: f Strings](https://practicepython.org/exercise/2022/03/06/38-f-strings.html)",
+   "builds_on": [
+    "string"
+   ],
+   "confused_with": [
+    "string concatenation"
+   ],
+   "folder": "primitive types",
+   "met_in": "",
+   "playground": "",
+   "slug": "f-string",
+   "term": "f-string"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "files",
+    "text file"
+   ],
+   "body": "Data saved on disk under a name, such as notes.txt, so it's still there after your program ends. Programs read and write files with [[open()]].\n\n```python\nwith open(\"notes.txt\", \"w\") as f:\n    f.write(\"first line\\n\")\n```\n\nRead more: [W3Schools: File Handling](https://www.w3schools.com/python/python_file_handling.asp) · [PracticePython 21: Write To A File](https://practicepython.org/exercise/2014/11/30/21-write-to-a-file.html)",
+   "builds_on": [],
+   "confused_with": [],
+   "folder": "files",
+   "met_in": "",
+   "playground": "",
+   "slug": "file",
+   "term": "file"
   },
   {
    "added": "2026-12-07",
@@ -152,8 +808,203 @@
    ],
    "folder": "primitive types",
    "met_in": "W3Schools: Python Data Types",
+   "playground": "",
    "slug": "float",
    "term": "float"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "//",
+    "integer division"
+   ],
+   "body": "Division that rounds down to a whole number, written `//`.\n\n```python\n7 // 2      # 3\n-7 // 2     # -4: rounds down, not toward zero\n7.0 // 2    # 3.0: a float if either side is a float\n```\n\nRead more: [Python tutorial 3.1.1: Numbers](https://docs.python.org/3/tutorial/introduction.html#numbers)",
+   "builds_on": [
+    "arithmetic operators"
+   ],
+   "confused_with": [
+    "modulo"
+   ],
+   "folder": "operators",
+   "met_in": "",
+   "playground": "",
+   "slug": "floor-division",
+   "term": "floor division"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "for statement"
+   ],
+   "body": "Runs its [[loop body]] once for each item in an [[iterable]], giving the [[loop variable]] the next item each time.\n\n```python\nfor fruit in [\"apple\", \"pear\"]:\n    print(fruit)              # apple, then pear\n\nfor n in range(3):            # repeat 3 times\n    print(n)                  # 0, 1, 2\n```\n\nUse a for loop when you know what to go through; use a [[while loop]] when you only know when to stop.\n\nRead more: [Python tutorial 4.2: for](https://docs.python.org/3/tutorial/controlflow.html#for-statements) · [W3Schools: For Loops](https://www.w3schools.com/python/python_for_loops.asp) · [Python from Scratch 10: Iteration using for](https://open.cs.uwaterloo.ca/python-from-scratch/10/)",
+   "builds_on": [
+    "loop",
+    "iterable"
+   ],
+   "confused_with": [
+    "while loop"
+   ],
+   "folder": "control flow/loops",
+   "met_in": "",
+   "playground": "",
+   "slug": "for-loop",
+   "term": "for loop"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "functions"
+   ],
+   "body": "A named, reusable block of code. You define it once with [[def]], then run it whenever you like by calling it.\n\n```python\ndef square(n):\n    return n * n\n\nsquare(4)      # 16\nsquare(10)     # 100\n```\n\nA function can take inputs ([[parameter|parameters]]) and give back a result ([[return value]]).\n\nRead more: [Python tutorial 4.8: Defining functions](https://docs.python.org/3/tutorial/controlflow.html#defining-functions) · [W3Schools: Functions](https://www.w3schools.com/python/python_functions.asp) · [CS Circles 10: def](https://cscircles.cemc.uwaterloo.ca/10-def/) · [Python from Scratch 4: Creating functions](https://open.cs.uwaterloo.ca/python-from-scratch/4/)",
+   "builds_on": [],
+   "confused_with": [
+    "method"
+   ],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "function",
+   "term": "function"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "invoke"
+   ],
+   "body": "Running a function by writing its name followed by brackets, with any [[argument|arguments]] inside.\n\n```python\ndef double(n):\n    return n * 2\n\ndouble(5)      # a call: gives 10\ndouble         # no brackets: the function itself, not run\n```\n\nRead more: [CS Circles 2: Functions](https://cscircles.cemc.uwaterloo.ca/2-functions/)",
+   "builds_on": [
+    "function"
+   ],
+   "confused_with": [],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "function-call",
+   "term": "function call"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "global",
+    "globals"
+   ],
+   "body": "A variable made at the top level of a file. Functions can read it, but to change it from inside one you must declare it global first.\n\n```python\ncount = 0\n\ndef add_one():\n    global count     # without this line, count += 1 raises an error\n    count += 1\n\nadd_one()\ncount                # 1\n```\n\nPassing values in and returning results is usually clearer than changing globals.\n\nRead more: [W3Schools: Global Variables](https://www.w3schools.com/python/python_variables_global.asp)",
+   "builds_on": [
+    "scope"
+   ],
+   "confused_with": [
+    "local variable"
+   ],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "global-variable",
+   "term": "global variable"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "variable name",
+    "naming rules",
+    "case sensitive"
+   ],
+   "body": "The name you give to a variable, function or class. It can use letters, digits and _, can't start with a digit, and can't be a [[keyword]].\n\n```python\ntotal_price = 5    # fine: lowercase_with_underscores is the Python style\n_count = 0         # fine\n2nd_place = 1      # SyntaxError, because it starts with a digit\n```\n\nCapitals matter: `name`, `Name` and `NAME` are three different identifiers.\n\nRead more: [W3Schools: Variable Names](https://www.w3schools.com/python/python_variables_names.asp) · [CS Circles 11A: Lower Case](https://cscircles.cemc.uwaterloo.ca/11a-lower-case/)",
+   "builds_on": [
+    "variables"
+   ],
+   "confused_with": [],
+   "folder": "syntax",
+   "met_in": "",
+   "playground": "",
+   "slug": "identifier",
+   "term": "identifier"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "is operator",
+    "is not operator"
+   ],
+   "body": "is and is not check whether two names refer to the very same object, not just equal values.\n\n```python\na = [1, 2]\nb = [1, 2]\nc = a\na == b      # True: same values\na is b      # False: two separate lists\na is c      # True: c is another name for a\nx = None\nx is None   # True: the usual way to check for None\n```\n\nRead more: [W3Schools: Identity Operators](https://www.w3schools.com/python/python_operators_identity.asp) · [CS Circles 17: Is](https://cscircles.cemc.uwaterloo.ca/17-is/)",
+   "builds_on": [
+    "reference"
+   ],
+   "confused_with": [
+    "comparison operators"
+   ],
+   "folder": "operators",
+   "met_in": "",
+   "playground": "",
+   "slug": "identity-operators",
+   "term": "identity operators"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "conditional statement"
+   ],
+   "body": "Runs a block of code only when a [[condition]] is True.\n\n```python\ntemp = 30\nif temp > 25:\n    print(\"hot\")    # runs, because 30 > 25 is True\nprint(\"done\")       # always runs\n```\n\nAdd [[elif]] and [[else]] to choose between several paths.\n\nRead more: [Python tutorial 4.1: if](https://docs.python.org/3/tutorial/controlflow.html#if-statements) · [W3Schools: If...Else](https://www.w3schools.com/python/python_conditions.asp) · [CS Circles 6: If](https://cscircles.cemc.uwaterloo.ca/6-if/) · [Python from Scratch 6: Branching](https://open.cs.uwaterloo.ca/python-from-scratch/6/)",
+   "builds_on": [
+    "condition",
+    "code block"
+   ],
+   "confused_with": [],
+   "folder": "control flow",
+   "met_in": "",
+   "playground": "",
+   "slug": "if-statement",
+   "term": "if statement"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "immutability"
+   ],
+   "body": "A value that can't be changed after it's made. Numbers, strings, tuples, booleans and None are immutable.\n\n```python\ns = \"hi\"\ns.upper()     # 'HI' is a new string\ns             # still 'hi'\ns[0] = \"H\"    # TypeError, because a string can't be changed\ns = \"Hi\"      # fine: s now refers to a different string\n```\n\nOperations on immutable values give back new values. To keep one, assign it.\n\nRead more: [Python from Scratch 9: Sequences](https://open.cs.uwaterloo.ca/python-from-scratch/9/)",
+   "builds_on": [
+    "data type"
+   ],
+   "confused_with": [
+    "mutable"
+   ],
+   "folder": "data structures",
+   "met_in": "",
+   "playground": "",
+   "slug": "immutable",
+   "term": "immutable"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "import statement",
+    "from import"
+   ],
+   "body": "Loads a [[module]] so you can use what's in it. Import the whole module, or just the names you need.\n\n```python\nimport math\nmath.pi                  # 3.141592653589793\n\nfrom math import sqrt\nsqrt(25)                 # 5.0: no \"math.\" needed\n\nimport random as rnd     # a shorter name for the module\n```\n\nRead more: [Python tutorial 6: Modules](https://docs.python.org/3/tutorial/modules.html) · [W3Schools: Modules](https://www.w3schools.com/python/python_modules.asp)",
+   "builds_on": [
+    "module"
+   ],
+   "confused_with": [],
+   "folder": "modules",
+   "met_in": "",
+   "playground": "",
+   "slug": "import",
+   "term": "import"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "in-place"
+   ],
+   "body": "Changing an object itself instead of making a new one. list.sort() sorts in place; sorted() makes a new list.\n\n```python\na = [3, 1, 2]\na.sort()                # in place: a is now [1, 2, 3]\nb = sorted([3, 1, 2])   # a new list\nx = a.sort()            # x is None: in-place methods return None\n```\n\nRead more: [W3Schools: Sort Lists](https://www.w3schools.com/python/python_lists_sort.asp)",
+   "builds_on": [
+    "mutable"
+   ],
+   "confused_with": [],
+   "folder": "data structures",
+   "met_in": "",
+   "playground": "",
+   "slug": "in-place",
+   "term": "in place"
   },
   {
    "added": "2026-12-07",
@@ -163,8 +1014,45 @@
    "confused_with": [],
    "folder": "syntax",
    "met_in": "python-course.eu ch 4",
+   "playground": "",
    "slug": "indentation",
    "term": "indentation"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "indexing",
+    "indices",
+    "zero-based indexing",
+    "position"
+   ],
+   "body": "The position number of an item in a [[sequence]]. Counting starts at 0, and negative numbers count from the end.\n\n```python\nletters = [\"a\", \"b\", \"c\"]\nletters[0]     # 'a': the first item\nletters[2]     # 'c'\nletters[-1]    # 'c': the last item\nletters[3]     # IndexError, because the last index is 2\n```\n\nA list of n items has indexes 0 to n - 1.\n\nRead more: [W3Schools: Access List Items](https://www.w3schools.com/python/python_lists_access.asp) · [Python tutorial 3.1.2: Text](https://docs.python.org/3/tutorial/introduction.html#text)",
+   "builds_on": [
+    "sequence"
+   ],
+   "confused_with": [],
+   "folder": "data structures",
+   "met_in": "",
+   "playground": "",
+   "slug": "index",
+   "term": "index"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "index error"
+   ],
+   "body": "Raised when you ask a list, tuple or string for a position that doesn't exist.\n\n```python\nnums = [10, 20, 30]\nnums[3]       # IndexError, because the last index is 2\n[].pop()      # IndexError, because there is nothing to pop\n```\n\nRead more: [W3Schools: Built-in Exceptions](https://www.w3schools.com/python/python_ref_exceptions.asp)",
+   "builds_on": [
+    "exception",
+    "index"
+   ],
+   "confused_with": [],
+   "folder": "errors",
+   "met_in": "",
+   "playground": "",
+   "slug": "indexerror",
+   "term": "IndexError"
   },
   {
    "added": "2026-12-07",
@@ -176,8 +1064,64 @@
    "confused_with": [],
    "folder": "control flow/loops",
    "met_in": "",
+   "playground": "",
    "slug": "infinite-loop",
    "term": "infinite loop"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "subclass",
+    "parent class",
+    "child class",
+    "superclass"
+   ],
+   "body": "Making a new class based on an existing one. The child class gets all of the parent's methods, and can add new ones or replace some.\n\n```python\nclass Animal:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        return \"...\"\n\nclass Cat(Animal):             # Cat inherits from Animal\n    def speak(self):           # replaces the parent's version\n        return self.name + \" says meow\"\n\nCat(\"Tom\").speak()             # 'Tom says meow'\n```\n\nRead more: [Python tutorial 9.5: Inheritance](https://docs.python.org/3/tutorial/classes.html#inheritance) · [W3Schools: Inheritance](https://www.w3schools.com/python/python_inheritance.asp)",
+   "builds_on": [
+    "class"
+   ],
+   "confused_with": [],
+   "folder": "oop",
+   "met_in": "",
+   "playground": "",
+   "slug": "inheritance",
+   "term": "inheritance"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "user input"
+   ],
+   "body": "A [[built-in function]] that waits for the user to type a line and press Enter, then gives back what they typed, always as a [[string]].\n\n```python\nname = input(\"Name? \")        # shows Name? and waits\nage = int(input(\"Age? \"))     # turn the text into an int to do math\nprint(name, \"is\", age)\n```\n\nEven if the user types 5, you get \"5\". Convert it with int() or float() first ([[type conversion]]).\n\nRead more: [W3Schools: User Input](https://www.w3schools.com/python/python_user_input.asp) · [CS Circles 5: Input](https://cscircles.cemc.uwaterloo.ca/5-input/) · [PracticePython 1: Character Input](https://practicepython.org/exercise/2014/01/29/01-character-input.html)",
+   "builds_on": [
+    "built-in function",
+    "string"
+   ],
+   "confused_with": [],
+   "folder": "input and output",
+   "met_in": "",
+   "playground": "",
+   "slug": "input",
+   "term": "input()"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "instances"
+   ],
+   "body": "One object made from a [[class]]. The class is the blueprint; each instance is a separate thing built from it.\n\n```python\nclass Dog:\n    def __init__(self, name):\n        self.name = name\n\na = Dog(\"Rex\")\nb = Dog(\"Fido\")        # two instances of Dog\na.name, b.name         # ('Rex', 'Fido')\nisinstance(a, Dog)     # True\n```\n\nRead more: [Python tutorial 9.3: A first look at classes](https://docs.python.org/3/tutorial/classes.html#a-first-look-at-classes)",
+   "builds_on": [
+    "class",
+    "object"
+   ],
+   "confused_with": [
+    "class"
+   ],
+   "folder": "oop",
+   "met_in": "",
+   "playground": "",
+   "slug": "instance",
+   "term": "instance"
   },
   {
    "added": "2026-12-07",
@@ -193,6 +1137,7 @@
    ],
    "folder": "primitive types",
    "met_in": "W3Schools: Python Data Types",
+   "playground": "",
    "slug": "integer",
    "term": "integer"
   },
@@ -211,6 +1156,7 @@
    ],
    "folder": "running code",
    "met_in": "python-course.eu ch 2",
+   "playground": "",
    "slug": "interactive-shell",
    "term": "interactive shell"
   },
@@ -224,6 +1170,7 @@
    ],
    "folder": "basics",
    "met_in": "",
+   "playground": "",
    "slug": "interpreter",
    "term": "interpreter"
   },
@@ -237,6 +1184,7 @@
    ],
    "folder": "control flow/loops",
    "met_in": "",
+   "playground": "",
    "slug": "iterable",
    "term": "iterable"
   },
@@ -252,8 +1200,151 @@
    ],
    "folder": "control flow/loops",
    "met_in": "",
+   "playground": "",
    "slug": "iteration",
    "term": "iteration"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "JSON"
+   ],
+   "body": "A text format for storing and sending data, written like Python dictionaries and lists. The json module converts between the two.\n\n```python\nimport json\ntext = json.dumps({\"name\": \"Ada\", \"langs\": [\"py\"]})   # dict to text\ntext                       # '{\"name\": \"Ada\", \"langs\": [\"py\"]}'\njson.loads(text)[\"name\"]   # 'Ada': text back to a dict\n```\n\nRead more: [Python tutorial 7.2.2: json](https://docs.python.org/3/tutorial/inputoutput.html#saving-structured-data-with-json) · [W3Schools: JSON](https://www.w3schools.com/python/python_json.asp) · [PracticePython 34: Birthday Json](https://practicepython.org/exercise/2017/02/06/34-birthday-json.html)",
+   "builds_on": [
+    "dictionary",
+    "module"
+   ],
+   "confused_with": [],
+   "folder": "modules",
+   "met_in": "",
+   "playground": "",
+   "slug": "json",
+   "term": "json"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "keys",
+    "key-value pair",
+    "dictionary key"
+   ],
+   "body": "The label you look up a value by in a [[dictionary]]. Each key appears once, and it must be [[immutable]]: a string, number or tuple, not a list.\n\n```python\nages = {\"ana\": 20, \"raj\": 22}\nages[\"raj\"]           # 22\nlist(ages.keys())     # ['ana', 'raj']\nages.get(\"kim\", 0)    # 0: get gives a default instead of an error\nages[\"kim\"]           # KeyError, because there is no key \"kim\"\n```\n\nRead more: [W3Schools: Access Dictionary Items](https://www.w3schools.com/python/python_dictionaries_access.asp)",
+   "builds_on": [
+    "dictionary"
+   ],
+   "confused_with": [],
+   "folder": "data structures",
+   "met_in": "",
+   "playground": "",
+   "slug": "key",
+   "term": "key"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "key error"
+   ],
+   "body": "Raised when you look up a dictionary key that isn't there.\n\n```python\nages = {\"ana\": 20}\nages[\"raj\"]         # KeyError: 'raj'\nages.get(\"raj\")     # None: get avoids the error\n\"raj\" in ages       # False: or check first\n```\n\nRead more: [W3Schools: Built-in Exceptions](https://www.w3schools.com/python/python_ref_exceptions.asp)",
+   "builds_on": [
+    "exception",
+    "key"
+   ],
+   "confused_with": [],
+   "folder": "errors",
+   "met_in": "",
+   "playground": "",
+   "slug": "keyerror",
+   "term": "KeyError"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "keywords",
+    "reserved word"
+   ],
+   "body": "A word Python reserves for its own grammar, such as if, for, def, return, True and None. You can't use one as a variable name.\n\n```python\nimport keyword\nprint(keyword.kwlist)   # every keyword in your Python\nclass = 5               # SyntaxError, because class is a keyword\n```\n\nRead more: [W3Schools: Keywords](https://www.w3schools.com/python/python_ref_keywords.asp)",
+   "builds_on": [
+    "syntax"
+   ],
+   "confused_with": [],
+   "folder": "syntax",
+   "met_in": "",
+   "playground": "",
+   "slug": "keyword",
+   "term": "keyword"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "keyword arguments",
+    "kwarg",
+    "named argument"
+   ],
+   "body": "An argument passed by naming its parameter, name=value, so the order no longer matters.\n\n```python\ndef box(width, height):\n    return width * height\n\nbox(height=2, width=5)       # 10\nprint(\"a\", \"b\", sep=\", \")    # a, b: sep is a keyword argument\n```\n\nPlain (positional) arguments must come before keyword ones.\n\nRead more: [Python tutorial 4.9.2: Keyword arguments](https://docs.python.org/3/tutorial/controlflow.html#keyword-arguments)",
+   "builds_on": [
+    "argument",
+    "parameter"
+   ],
+   "confused_with": [],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "keyword-argument",
+   "term": "keyword argument"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "lambda function",
+    "anonymous function"
+   ],
+   "body": "A small function written as a single expression, with no def and no name. Mostly passed straight into another function.\n\n```python\nsquare = lambda n: n * n\nsquare(5)                                # 25\nwords = [\"kiwi\", \"fig\", \"banana\"]\nsorted(words, key=lambda w: len(w))      # ['fig', 'kiwi', 'banana']\n```\n\nRead more: [Python tutorial 4.9.6: Lambda](https://docs.python.org/3/tutorial/controlflow.html#lambda-expressions) · [W3Schools: Lambda](https://www.w3schools.com/python/python_lambda.asp)",
+   "builds_on": [
+    "function",
+    "expression"
+   ],
+   "confused_with": [],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "lambda",
+   "term": "lambda"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "len",
+    "length"
+   ],
+   "body": "A [[built-in function]] that gives the number of items in a collection, or of characters in a string.\n\n```python\nlen(\"hello\")       # 5\nlen([1, 2, 3])     # 3\nlen({\"a\": 1})      # 1\nlen(5)             # TypeError, because a number has no length\n```\n\nRead more: [Python from Scratch 2: Built-in functions](https://open.cs.uwaterloo.ca/python-from-scratch/2/)",
+   "builds_on": [
+    "built-in function"
+   ],
+   "confused_with": [],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "len",
+   "term": "len()"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "sequential search"
+   ],
+   "body": "Checking items one by one from the start until you find the one you want. Works on any list, sorted or not, in O(n) time.\n\n```python\ndef find(items, target):\n    for i, item in enumerate(items):\n        if item == target:\n            return i      # found: its index\n    return -1             # not found\n\nfind([5, 8, 2], 2)        # 2\n```\n\nRead more: [W3Schools: Linear Search](https://www.w3schools.com/python/python_dsa_linearsearch.asp) · [PracticePython 20: Element Search](https://practicepython.org/exercise/2014/11/11/20-element-search.html)",
+   "builds_on": [
+    "algorithm",
+    "loop"
+   ],
+   "confused_with": [
+    "binary search"
+   ],
+   "folder": "algorithms",
+   "met_in": "",
+   "playground": "",
+   "slug": "linear-search",
+   "term": "linear search"
   },
   {
    "added": "2026-12-07",
@@ -267,17 +1358,94 @@
    ],
    "folder": "data structures",
    "met_in": "W3Schools: Python Data Types",
+   "playground": "",
    "slug": "list",
    "term": "list"
   },
   {
+   "added": "2026-12-11",
+   "aliases": [
+    "comprehension",
+    "list comprehensions"
+   ],
+   "body": "A one-line way to build a list from another iterable: [expression for item in iterable if condition].\n\n```python\nnums = [1, 2, 3, 4]\n[n * n for n in nums]             # [1, 4, 9, 16]\n[n for n in nums if n % 2 == 0]   # [2, 4]\n[c.upper() for c in \"hi\"]         # ['H', 'I']\n```\n\nIt does the same job as a [[for loop]] that appends to an empty list.\n\nRead more: [Python tutorial 5.1.3: List comprehensions](https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions) · [W3Schools: List Comprehension](https://www.w3schools.com/python/python_lists_comprehension.asp) · [PracticePython 7: List Comprehensions](https://practicepython.org/exercise/2014/03/19/07-list-comprehensions.html)",
+   "builds_on": [
+    "for loop",
+    "list"
+   ],
+   "confused_with": [],
+   "folder": "data structures",
+   "met_in": "",
+   "playground": "",
+   "slug": "list-comprehension",
+   "term": "list comprehension"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "literals"
+   ],
+   "body": "A value typed straight into your code, rather than worked out: 42, 3.5, \"hi\", True, [1, 2].\n\n```python\nage = 30           # 30 is an int literal\nname = \"Ada\"       # \"Ada\" is a string literal\npair = (1, 2)      # a tuple literal\nnext_age = age + 1 # age + 1 is an expression, not a literal\n```\n\nRead more: [CS Circles 3: Comments, Quotes](https://cscircles.cemc.uwaterloo.ca/3-comments-literals/)",
+   "builds_on": [
+    "value"
+   ],
+   "confused_with": [
+    "expression"
+   ],
+   "folder": "syntax",
+   "met_in": "",
+   "playground": "",
+   "slug": "literal",
+   "term": "literal"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "local",
+    "local variables"
+   ],
+   "body": "A variable created inside a function. It exists only while that call runs, and code outside can't see it.\n\n```python\ndef count_up():\n    n = 0        # local: a fresh n on every call\n    n += 1\n    return n\n\ncount_up()       # 1\ncount_up()       # 1 again\n```\n\nRead more: [CS Circles 11B: Variable Scope](https://cscircles.cemc.uwaterloo.ca/11b-how-functions-work/)",
+   "builds_on": [
+    "scope"
+   ],
+   "confused_with": [
+    "global variable"
+   ],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "local-variable",
+   "term": "local variable"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "boolean operators",
+    "and operator",
+    "or operator",
+    "not operator"
+   ],
+   "body": "and, or and not combine or flip [[boolean]] values.\n\n```python\nage = 20\nage > 18 and age < 65    # True: both sides must be True\nage < 5 or age > 18      # True: at least one side is True\nnot age > 18             # False: flips the result\n```\n\nand stops at the first False and or stops at the first True, so the rest isn't even checked.\n\nRead more: [W3Schools: Logical Operators](https://www.w3schools.com/python/python_operators_logical.asp) · [CS Circles 9: Else, And, Or, Not](https://cscircles.cemc.uwaterloo.ca/9-else-and-or-not/)",
+   "builds_on": [
+    "boolean",
+    "comparison operators"
+   ],
+   "confused_with": [],
+   "folder": "operators",
+   "met_in": "",
+   "playground": "",
+   "slug": "logical-operators",
+   "term": "logical operators"
+  },
+  {
    "added": "2026-12-07",
    "aliases": [],
-   "body": "Code that runs again and again: once for each item in an [[iterable]] (a for loop), or for as long as a condition stays True (a while loop).\n\n```python\nfor n in [1, 2, 3]:\n    print(n)\n```",
+   "body": "Code that runs again and again: once for each item in an [[iterable]] ([[for loop|a for loop]]), or for as long as a condition stays True ([[while loop|a while loop]]).\n\n```python\nfor n in [1, 2, 3]:\n    print(n)\n```",
    "builds_on": [],
    "confused_with": [],
    "folder": "control flow/loops",
    "met_in": "",
+   "playground": "",
    "slug": "loop",
    "term": "loop"
   },
@@ -292,6 +1460,7 @@
    "confused_with": [],
    "folder": "control flow/loops",
    "met_in": "",
+   "playground": "",
    "slug": "loop-body",
    "term": "loop body"
   },
@@ -306,8 +1475,224 @@
    "confused_with": [],
    "folder": "control flow/loops",
    "met_in": "",
+   "playground": "",
    "slug": "loop-variable",
    "term": "loop variable"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "__name__",
+    "__main__"
+   ],
+   "body": "The line `if __name__ == \"__main__\":`. The code under it runs only when the file is run directly, not when another file imports it.\n\n```python\ndef main():\n    print(\"running as a script\")\n\nif __name__ == \"__main__\":\n    main()\n```\n\nPython sets `__name__` to \"__main__\" in the file you run, and to the module's own name in files that get imported.\n\nRead more: [Python tutorial 6.1.1: Modules as scripts](https://docs.python.org/3/tutorial/modules.html#executing-modules-as-scripts)",
+   "builds_on": [
+    "module",
+    "script"
+   ],
+   "confused_with": [],
+   "folder": "modules",
+   "met_in": "",
+   "playground": "",
+   "slug": "main-guard",
+   "term": "main guard"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "match statement",
+    "match case",
+    "switch"
+   ],
+   "body": "Compares one value against several patterns and runs the block under the first case that fits (Python 3.10 and later).\n\n```python\ncommand = \"stop\"\nmatch command:\n    case \"go\":\n        print(\"going\")\n    case \"stop\" | \"halt\":\n        print(\"stopping\")     # runs\n    case _:\n        print(\"unknown\")      # _ matches anything else\n```\n\nRead more: [Python tutorial 4.7: match](https://docs.python.org/3/tutorial/controlflow.html#match-statements) · [W3Schools: Match](https://www.w3schools.com/python/python_match.asp)",
+   "builds_on": [
+    "if statement"
+   ],
+   "confused_with": [],
+   "folder": "control flow",
+   "met_in": "",
+   "playground": "",
+   "slug": "match",
+   "term": "match"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "math"
+   ],
+   "body": "A [[standard library]] module of math functions and constants.\n\n```python\nimport math\nmath.sqrt(81)     # 9.0\nmath.floor(3.7)   # 3\nmath.ceil(3.2)    # 4\nmath.pi           # 3.141592653589793\n```\n\nRead more: [W3Schools: Math](https://www.w3schools.com/python/python_math.asp) · [CS Circles 7B: Math](https://cscircles.cemc.uwaterloo.ca/7b-math/)",
+   "builds_on": [
+    "module"
+   ],
+   "confused_with": [],
+   "folder": "modules",
+   "met_in": "",
+   "playground": "",
+   "slug": "math-module",
+   "term": "math module"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "max",
+    "min",
+    "max()",
+    "min()"
+   ],
+   "body": "max gives the largest value and min the smallest, from several arguments or from one iterable.\n\n```python\nmax(3, 9, 2)          # 9\nmin([4, 7, 1])        # 1\nmax(\"apple\", \"pear\")  # 'pear': strings compare alphabetically\nmax([])               # ValueError, because an empty list has no largest item\n```\n\nRead more: [PracticePython 28: Max Of Three](https://practicepython.org/exercise/2016/03/27/28-max-of-three.html)",
+   "builds_on": [
+    "built-in function"
+   ],
+   "confused_with": [],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "max-and-min",
+   "term": "max() and min()"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "in operator",
+    "not in operator"
+   ],
+   "body": "in and not in check whether a value is inside a collection or a string.\n\n```python\n3 in [1, 2, 3]          # True\n\"py\" in \"python\"        # True: works on parts of strings\n\"ana\" in {\"ana\": 20}    # True: checks a dictionary's keys\n4 not in [1, 2, 3]      # True\n```\n\nOn a [[list]], in checks the items one by one. On a [[set]] or [[dictionary]] it's fast however big they get.\n\nRead more: [W3Schools: Membership Operators](https://www.w3schools.com/python/python_operators_membership.asp)",
+   "builds_on": [
+    "operator"
+   ],
+   "confused_with": [],
+   "folder": "operators",
+   "met_in": "",
+   "playground": "",
+   "slug": "membership-operators",
+   "term": "membership operators"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "methods"
+   ],
+   "body": "A function that belongs to an object, called with a dot after the value: value.method().\n\n```python\nnums = [3, 1, 2]\nnums.append(4)     # a list method\n\"hi\".upper()       # a string method: 'HI'\nlen(nums)          # not a method: a function that you pass nums to\n```\n\nWhich methods a value has depends on its type: strings have upper, lists have append.\n\nRead more: [CS Circles 14: Methods](https://cscircles.cemc.uwaterloo.ca/14-methods/)",
+   "builds_on": [
+    "function",
+    "object"
+   ],
+   "confused_with": [
+    "function"
+   ],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "method",
+   "term": "method"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "modules"
+   ],
+   "body": "A .py file of code (functions, variables, classes) that other programs can [[import]] and use.\n\n```python\nimport math        # math is a module that comes with Python\nmath.sqrt(16)      # 4.0\n```\n\nAny .py file you write is a module too: helpers.py can be loaded with import helpers.\n\nRead more: [Python tutorial 6: Modules](https://docs.python.org/3/tutorial/modules.html) · [W3Schools: Modules](https://www.w3schools.com/python/python_modules.asp)",
+   "builds_on": [
+    "source code"
+   ],
+   "confused_with": [],
+   "folder": "modules",
+   "met_in": "",
+   "playground": "",
+   "slug": "module",
+   "term": "module"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "%",
+    "remainder",
+    "mod"
+   ],
+   "body": "The remainder after dividing, written `%`. Handy for checking even or odd, or every nth item.\n\n```python\n7 % 2      # 1: 7 is 3 twos plus 1\n8 % 2      # 0: even numbers leave nothing over\nn = 14\nif n % 2 == 0:\n    print(\"even\")\n```\n\nRead more: [PracticePython 2: Odd Or Even](https://practicepython.org/exercise/2014/02/05/02-odd-or-even.html)",
+   "builds_on": [
+    "arithmetic operators"
+   ],
+   "confused_with": [
+    "floor division"
+   ],
+   "folder": "operators",
+   "met_in": "",
+   "playground": "",
+   "slug": "modulo",
+   "term": "modulo"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "mutability",
+    "mutation"
+   ],
+   "body": "A value that can be changed after it's made. Lists, dictionaries and sets are mutable.\n\n```python\nnums = [1, 2]\nnums.append(3)    # the same list, now [1, 2, 3]\nnums[0] = 9       # [9, 2, 3]\n```\n\nBecause the list itself changes, every name that refers to it sees the change ([[reference]]).\n\nRead more: [Python from Scratch 9: Sequences](https://open.cs.uwaterloo.ca/python-from-scratch/9/)",
+   "builds_on": [
+    "data type"
+   ],
+   "confused_with": [
+    "immutable"
+   ],
+   "folder": "data structures",
+   "met_in": "",
+   "playground": "",
+   "slug": "mutable",
+   "term": "mutable"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "name error"
+   ],
+   "body": "Raised when you use a name Python doesn't know: a typo, a variable used before it's assigned, or text that's missing its quotes.\n\n```python\nprnt(\"hi\")      # NameError, because print is misspelled\nprint(hello)    # NameError, because without quotes hello is read as a variable\n```\n\nRead more: [CS Circles 1E: Errors](https://cscircles.cemc.uwaterloo.ca/1e-errors/)",
+   "builds_on": [
+    "exception",
+    "variables"
+   ],
+   "confused_with": [],
+   "folder": "errors",
+   "met_in": "",
+   "playground": "",
+   "slug": "nameerror",
+   "term": "NameError"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "nested ifs",
+    "nested conditionals"
+   ],
+   "body": "An if inside another if's block. The inner one is only checked when the outer one is True.\n\n```python\nage, has_ticket = 20, True\nif age >= 18:\n    if has_ticket:\n        print(\"come in\")\n    else:\n        print(\"buy a ticket\")\n```\n\nTwo levels are fine. Deeper ones are often easier to read rewritten with and.\n\nRead more: [W3Schools: Nested If](https://www.w3schools.com/python/python_if_nested_if.asp)",
+   "builds_on": [
+    "if statement"
+   ],
+   "confused_with": [],
+   "folder": "control flow",
+   "met_in": "",
+   "playground": "",
+   "slug": "nested-if",
+   "term": "nested if"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "list of lists",
+    "2D list",
+    "grid"
+   ],
+   "body": "A list whose items are lists, often used as a grid of rows and columns.\n\n```python\nboard = [[1, 2, 3],\n         [4, 5, 6]]\nboard[1]        # [4, 5, 6]: the second row\nboard[1][2]     # 6: row 1, column 2\nlen(board)      # 2 rows\n```\n\nTo make an empty grid use `[[0] * 3 for _ in range(2)]`, not `[[0] * 3] * 2`: the second one repeats the same row list twice.\n\nRead more: [Python tutorial 5.1.4: Nested comprehensions](https://docs.python.org/3/tutorial/datastructures.html#nested-list-comprehensions) · [PracticePython 24: Draw A Game Board](https://practicepython.org/exercise/2014/12/27/24-draw-a-game-board.html)",
+   "builds_on": [
+    "list",
+    "index"
+   ],
+   "confused_with": [],
+   "folder": "data structures",
+   "met_in": "",
+   "playground": "",
+   "slug": "nested-list",
+   "term": "nested list"
   },
   {
    "added": "2026-12-07",
@@ -319,6 +1704,7 @@
    "confused_with": [],
    "folder": "control flow/loops",
    "met_in": "",
+   "playground": "",
    "slug": "nested-loop",
    "term": "nested loop"
   },
@@ -334,8 +1720,173 @@
    "confused_with": [],
    "folder": "primitive types",
    "met_in": "W3Schools: Python Data Types",
+   "playground": "",
    "slug": "none",
    "term": "None"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "objects"
+   ],
+   "body": "Any value in Python: a number, a string, a list, even a function. Every object has a type, its own data, and things it can do ([[method|methods]]).\n\n```python\ntype(5)        # <class 'int'>\ntype(\"hi\")     # <class 'str'>\ntype(print)    # <class 'builtin_function_or_method'>\n```\n\n[[class|Classes]] let you make new kinds of object.\n\nRead more: [Python tutorial 9.1: Names and objects](https://docs.python.org/3/tutorial/classes.html#a-word-about-names-and-objects) · [Python from Scratch 11: Objects](https://open.cs.uwaterloo.ca/python-from-scratch/11/)",
+   "builds_on": [
+    "value"
+   ],
+   "confused_with": [],
+   "folder": "oop",
+   "met_in": "",
+   "playground": "",
+   "slug": "object",
+   "term": "object"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "open",
+    "file mode"
+   ],
+   "body": "A [[built-in function]] that opens a [[file]] and gives you a file object to read or write. The mode says which: \"r\" read (the default), \"w\" write (empties the file first), \"a\" add to the end.\n\n```python\nwith open(\"notes.txt\", \"w\") as f:\n    f.write(\"one\\ntwo\\n\")\n\nwith open(\"notes.txt\") as f:       # \"r\" is the default\n    for line in f:\n        print(line.strip())        # one, then two\n```\n\nRead more: [Python tutorial 7.2: Reading and writing files](https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files) · [W3Schools: Read Files](https://www.w3schools.com/python/python_file_open.asp) · [W3Schools: Write/Create Files](https://www.w3schools.com/python/python_file_write.asp) · [PracticePython 22: Read From File](https://practicepython.org/exercise/2014/12/06/22-read-from-file.html)",
+   "builds_on": [
+    "file",
+    "built-in function"
+   ],
+   "confused_with": [],
+   "folder": "files",
+   "met_in": "",
+   "playground": "",
+   "slug": "open",
+   "term": "open()"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "operators",
+    "operand"
+   ],
+   "body": "A symbol that does something with values, such as `+` to add or `==` to compare. The values it works on are its operands.\n\n```python\n3 + 4        # + is the operator, 3 and 4 are the operands: 7\n10 > 2       # True\nnot True     # False: not takes just one operand\n```\n\nThe groups: [[arithmetic operators]], [[comparison operators]], [[logical operators]], [[membership operators]], [[identity operators]] and [[augmented assignment]].\n\nRead more: [W3Schools: Operators](https://www.w3schools.com/python/python_operators.asp)",
+   "builds_on": [],
+   "confused_with": [],
+   "folder": "operators",
+   "met_in": "",
+   "playground": "",
+   "slug": "operator",
+   "term": "operator"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "order of operations",
+    "precedence"
+   ],
+   "body": "The order Python works out a mixed expression in: brackets first, then `**`, then `* / // %`, then `+ -`, then comparisons, then not, and, or.\n\n```python\n2 + 3 * 4       # 14, not 20: * goes before +\n(2 + 3) * 4     # 20: brackets first\n-2 ** 2         # -4: ** goes before the minus sign\n```\n\nWhen in doubt, add brackets. They cost nothing and make the order obvious.\n\nRead more: [W3Schools: Operator Precedence](https://www.w3schools.com/python/python_operators_precedence.asp)",
+   "builds_on": [
+    "operator"
+   ],
+   "confused_with": [],
+   "folder": "operators",
+   "met_in": "",
+   "playground": "",
+   "slug": "operator-precedence",
+   "term": "operator precedence"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [],
+   "body": "A folder of [[module|modules]] grouped under one name. Packages that don't come with Python are installed with [[pip]].\n\n```python\nimport json                       # json is a package that comes with Python\nfrom urllib.parse import urlparse # parse is a module inside the urllib package\n```\n\nRead more: [Python tutorial 6.4: Packages](https://docs.python.org/3/tutorial/modules.html#packages)",
+   "builds_on": [
+    "module"
+   ],
+   "confused_with": [],
+   "folder": "modules",
+   "met_in": "",
+   "playground": "",
+   "slug": "package",
+   "term": "package"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "parameters",
+    "param"
+   ],
+   "body": "A name in a function's def line. It receives a value each time the function is called.\n\n```python\ndef area(width, height):   # width and height are parameters\n    return width * height\n\narea(3, 4)                 # 3 and 4 are the arguments: 12\n```\n\nRead more: [W3Schools: Arguments](https://www.w3schools.com/python/python_arguments.asp)",
+   "builds_on": [
+    "function"
+   ],
+   "confused_with": [
+    "argument"
+   ],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "parameter",
+   "term": "parameter"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "pass statement"
+   ],
+   "body": "A statement that does nothing. It fills a spot where Python needs at least one line, while you haven't written the real code yet.\n\n```python\ndef todo():\n    pass         # an empty block would be an IndentationError\n\nfor n in range(3):\n    pass\n```\n\nRead more: [Python tutorial 4.6: pass](https://docs.python.org/3/tutorial/controlflow.html#pass-statements) · [W3Schools: Pass Statement](https://www.w3schools.com/python/python_if_pass.asp)",
+   "builds_on": [
+    "code block"
+   ],
+   "confused_with": [],
+   "folder": "control flow",
+   "met_in": "",
+   "playground": "",
+   "slug": "pass",
+   "term": "pass"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "pip install",
+    "PyPI"
+   ],
+   "body": "Python's package installer. You run it in the [[terminal]], not inside Python, to download [[package|packages]] from the Python Package Index (PyPI).\n\n```\npython3 -m pip install requests\npython3 -m pip list\n```\n\nRead more: [W3Schools: PIP](https://www.w3schools.com/python/python_pip.asp) · [Python tutorial 12: Virtual environments](https://docs.python.org/3/tutorial/venv.html)",
+   "builds_on": [
+    "package"
+   ],
+   "confused_with": [],
+   "folder": "modules",
+   "met_in": "",
+   "playground": "",
+   "slug": "pip",
+   "term": "pip"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "print"
+   ],
+   "body": "A [[built-in function]] that shows values on the screen. Give it several values and it puts a space between each.\n\n```python\nprint(\"Hi\")                    # Hi\nprint(\"a\", 1, True)            # a 1 True\nprint(\"a\", \"b\", sep=\"-\")       # a-b\nprint(\"same line\", end=\" \")    # the next print carries on after a space\n```\n\nprint shows a value but gives nothing back: its [[return value]] is None.\n\nRead more: [W3Schools: Output](https://www.w3schools.com/python/python_output.asp) · [Python from Scratch 1: First steps](https://open.cs.uwaterloo.ca/python-from-scratch/1/)",
+   "builds_on": [
+    "built-in function"
+   ],
+   "confused_with": [
+    "return value"
+   ],
+   "folder": "input and output",
+   "met_in": "",
+   "playground": "",
+   "slug": "print",
+   "term": "print()"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "programs"
+   ],
+   "body": "A set of instructions for the computer, written in a programming language and carried out in order. A Python program is one or more .py files of [[source code]] that the [[interpreter]] runs.\n\n```python\nname = input(\"Your name? \")\nprint(\"Hello, \" + name)\n```\n\nTwo lines, and already a program: it takes input, works something out and shows output.\n\nRead more: [Python from Scratch 1: First steps](https://open.cs.uwaterloo.ca/python-from-scratch/1/)",
+   "builds_on": [],
+   "confused_with": [],
+   "folder": "basics",
+   "met_in": "",
+   "playground": "",
+   "slug": "program",
+   "term": "program"
   },
   {
    "added": "2026-12-06",
@@ -349,6 +1900,7 @@
    "confused_with": [],
    "folder": "basics",
    "met_in": "",
+   "playground": "",
    "slug": "pvm",
    "term": "pvm"
   },
@@ -360,8 +1912,42 @@
    "confused_with": [],
    "folder": "control flow",
    "met_in": "",
+   "playground": "",
    "slug": "python-flow",
    "term": "python flow"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "raise statement",
+    "throw"
+   ],
+   "body": "Makes an exception happen on purpose, to stop when something is wrong.\n\n```python\ndef set_age(age):\n    if age < 0:\n        raise ValueError(\"age can't be negative\")\n    return age\n\nset_age(-1)    # ValueError: age can't be negative\n```\n\nRead more: [Python tutorial 8.4: Raising exceptions](https://docs.python.org/3/tutorial/errors.html#raising-exceptions)",
+   "builds_on": [
+    "exception"
+   ],
+   "confused_with": [],
+   "folder": "errors",
+   "met_in": "",
+   "playground": "",
+   "slug": "raise",
+   "term": "raise"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "random"
+   ],
+   "body": "A [[standard library]] module for random choices: numbers, items, shuffles.\n\n```python\nimport random\nrandom.randint(1, 6)                          # a whole number from 1 to 6\nrandom.choice([\"rock\", \"paper\", \"scissors\"])  # one item\ncards = [1, 2, 3, 4]\nrandom.shuffle(cards)                         # mixes the list in place\n```\n\nRead more: [W3Schools: Random Module](https://www.w3schools.com/python/module_random.asp) · [PracticePython 8: Rock Paper Scissors](https://practicepython.org/exercise/2014/03/26/08-rock-paper-scissors.html) · [PracticePython 9: Guessing Game One](https://practicepython.org/exercise/2014/04/02/09-guessing-game-one.html)",
+   "builds_on": [
+    "module"
+   ],
+   "confused_with": [],
+   "folder": "modules",
+   "met_in": "",
+   "playground": "",
+   "slug": "random-module",
+   "term": "random module"
   },
   {
    "added": "2026-12-07",
@@ -373,8 +1959,97 @@
    "confused_with": [],
    "folder": "data structures",
    "met_in": "W3Schools: Python Data Types",
+   "playground": "",
    "slug": "range",
    "term": "range"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "recursive",
+    "recursive function"
+   ],
+   "body": "When a function solves a problem by calling itself on a smaller version of it, until it reaches a [[base case]] simple enough to answer directly.\n\n```python\ndef countdown(n):\n    if n == 0:             # base case: stop here\n        print(\"liftoff\")\n        return\n    print(n)\n    countdown(n - 1)       # the same problem, one smaller\n\ncountdown(3)               # 3, 2, 1, liftoff\n```\n\nWithout a base case it never stops, and Python gives up with a RecursionError.\n\nRead more: [CS Circles 16: Recursion](https://cscircles.cemc.uwaterloo.ca/16-recursion/) · [Python from Scratch 13: Recursion](https://open.cs.uwaterloo.ca/python-from-scratch/13/) · [W3Schools: Recursion](https://www.w3schools.com/python/python_recursion.asp)",
+   "builds_on": [
+    "function"
+   ],
+   "confused_with": [],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "recursion",
+   "term": "recursion"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "references",
+    "aliasing"
+   ],
+   "body": "A variable doesn't hold a value inside it; it points at an object. Two names can point at the same object.\n\n```python\na = [1, 2]\nb = a          # b refers to the same list\nb.append(3)\na              # [1, 2, 3]: a sees the change too\nc = a.copy()   # a new list, so changes to c leave a alone\n```\n\nRead more: [Python tutorial 9.1: Names and objects](https://docs.python.org/3/tutorial/classes.html#a-word-about-names-and-objects) · [W3Schools: Copy Lists](https://www.w3schools.com/python/python_lists_copy.asp) · [CS Circles 17: Is](https://cscircles.cemc.uwaterloo.ca/17-is/)",
+   "builds_on": [
+    "variables",
+    "mutable"
+   ],
+   "confused_with": [],
+   "folder": "data structures",
+   "met_in": "",
+   "playground": "",
+   "slug": "reference",
+   "term": "reference"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "return statement"
+   ],
+   "body": "What a function gives back to whoever called it, using return. A function with no return gives back [[None]].\n\n```python\ndef add(a, b):\n    return a + b        # ends the function and hands back the result\n\ntotal = add(2, 3)       # total is 5\n\ndef shout(s):\n    print(s.upper())    # shows text, returns nothing\n\nresult = shout(\"hi\")    # prints HI, and result is None\n```\n\nRead more: [Python from Scratch 4: Creating functions](https://open.cs.uwaterloo.ca/python-from-scratch/4/) · [CS Circles 10: def](https://cscircles.cemc.uwaterloo.ca/10-def/)",
+   "builds_on": [
+    "function"
+   ],
+   "confused_with": [
+    "print()"
+   ],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "return-value",
+   "term": "return value"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "rounding"
+   ],
+   "body": "Rounds a number to the nearest whole number, or to a given number of decimal places.\n\n```python\nround(3.7)          # 4\nround(3.14159, 2)   # 3.14\nround(2.5)          # 2: an exact half goes to the nearest even number\nround(3.5)          # 4\n```\n\nRead more: [W3Schools: Built-in Functions](https://www.w3schools.com/python/python_ref_functions.asp)",
+   "builds_on": [
+    "built-in function",
+    "float"
+   ],
+   "confused_with": [],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "round",
+   "term": "round()"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "variable scope",
+    "namespace"
+   ],
+   "body": "The part of a program where a name can be used. Names made inside a function are [[local variable|local]] to it; names made at the top level of a file are [[global variable|global]].\n\n```python\nx = \"global\"\n\ndef f():\n    y = \"local\"\n    print(x, y)     # global local: f can read both\n\nf()\nprint(y)            # NameError, because y only exists inside f\n```\n\nRead more: [W3Schools: Scope](https://www.w3schools.com/python/python_scope.asp) · [CS Circles 11B: Variable Scope](https://cscircles.cemc.uwaterloo.ca/11b-how-functions-work/) · [Python tutorial 9.2: Scopes](https://docs.python.org/3/tutorial/classes.html#python-scopes-and-namespaces)",
+   "builds_on": [
+    "variables",
+    "function"
+   ],
+   "confused_with": [],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "scope",
+   "term": "scope"
   },
   {
    "added": "2026-12-07",
@@ -389,8 +2064,42 @@
    ],
    "folder": "running code",
    "met_in": "python-course.eu ch 3",
+   "playground": "",
    "slug": "script",
    "term": "script"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "self parameter"
+   ],
+   "body": "The first parameter of every method: the object the method was called on. Python fills it in for you.\n\n```python\nclass Counter:\n    def __init__(self):\n        self.count = 0\n\n    def add(self):\n        self.count += 1    # self is whichever counter add was called on\n\nc = Counter()\nc.add()                    # Python runs Counter.add(c)\nc.count                    # 1\n```\n\nRead more: [W3Schools: self Parameter](https://www.w3schools.com/python/python_class_self.asp)",
+   "builds_on": [
+    "method",
+    "class"
+   ],
+   "confused_with": [],
+   "folder": "oop",
+   "met_in": "",
+   "playground": "",
+   "slug": "self",
+   "term": "self"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "sequences"
+   ],
+   "body": "An ordered collection you can [[index]] and slice: strings, lists, tuples and ranges.\n\n```python\nfor s in [\"abc\", [1, 2, 3], (1, 2, 3), range(3)]:\n    print(len(s), s[0], s[-1])    # each one has a length, a first and a last item\n```\n\nSets and dictionaries hold several values too, but they aren't sequences: they have no positions.\n\nRead more: [Python tutorial 5.3: Tuples and sequences](https://docs.python.org/3/tutorial/datastructures.html#tuples-and-sequences) · [Python from Scratch 9: Sequences](https://open.cs.uwaterloo.ca/python-from-scratch/9/)",
+   "builds_on": [
+    "iterable"
+   ],
+   "confused_with": [],
+   "folder": "data structures",
+   "met_in": "",
+   "playground": "",
+   "slug": "sequence",
+   "term": "sequence"
   },
   {
    "added": "2026-12-07",
@@ -402,8 +2111,44 @@
    "confused_with": [],
    "folder": "data structures",
    "met_in": "W3Schools: Python Data Types",
+   "playground": "",
    "slug": "set",
    "term": "set"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "slice",
+    "slices"
+   ],
+   "body": "Taking part of a [[sequence]] with `[start:stop:step]`. You get a new string or list, and the item at stop is never included.\n\n```python\ns = \"python\"\ns[0:2]       # 'py'\ns[2:]        # 'thon': from index 2 to the end\ns[:-1]       # 'pytho': everything but the last\ns[::-1]      # 'nohtyp': a step of -1 walks backwards\n```\n\nSlices never raise an IndexError: parts that are out of range are just left out.\n\nRead more: [W3Schools: Slicing Strings](https://www.w3schools.com/python/python_strings_slicing.asp) · [Python tutorial 3.1.2: Text](https://docs.python.org/3/tutorial/introduction.html#text)",
+   "builds_on": [
+    "index"
+   ],
+   "confused_with": [],
+   "folder": "data structures",
+   "met_in": "",
+   "playground": "",
+   "slug": "slicing",
+   "term": "slicing"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "sort",
+    "sorted"
+   ],
+   "body": "Putting items in order. list.sort() sorts a list [[in place]]; sorted() gives back a new sorted list from any iterable.\n\n```python\nnums = [3, 1, 2]\nsorted(nums)                          # [1, 2, 3], and nums is unchanged\nnums.sort(reverse=True)               # nums is now [3, 2, 1]\nsorted([\"bb\", \"a\", \"ccc\"], key=len)   # ['a', 'bb', 'ccc']: by length\n```\n\nPython's sort takes O(n log n) time.\n\nRead more: [W3Schools: Sort Lists](https://www.w3schools.com/python/python_lists_sort.asp)",
+   "builds_on": [
+    "algorithm",
+    "list"
+   ],
+   "confused_with": [],
+   "folder": "algorithms",
+   "met_in": "",
+   "playground": "",
+   "slug": "sorting",
+   "term": "sorting"
   },
   {
    "added": "2026-12-06",
@@ -413,8 +2158,58 @@
    "confused_with": [],
    "folder": "basics",
    "met_in": "",
+   "playground": "",
    "slug": "source-code",
    "term": "source code"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "stacks",
+    "LIFO"
+   ],
+   "body": "A collection where the last item added is the first one taken out (last in, first out), like a pile of plates. A Python list works as one.\n\n```python\nstack = []\nstack.append(\"a\")    # push\nstack.append(\"b\")\nstack.pop()          # 'b': last in, first out\nstack                # ['a']\n```\n\nappend and pop at the end of a list are both O(1) ([[big O notation]]).\n\nRead more: [Python tutorial 5.1.1: Lists as stacks](https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks) · [W3Schools: Stacks](https://www.w3schools.com/python/python_dsa_stacks.asp)",
+   "builds_on": [
+    "list"
+   ],
+   "confused_with": [],
+   "folder": "data structures",
+   "met_in": "",
+   "playground": "",
+   "slug": "stack",
+   "term": "stack"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "stdlib"
+   ],
+   "body": "The modules that come with every Python install, ready to import: math, random, datetime, json, os and hundreds more.\n\n```python\nimport os\nos.getcwd()             # the folder your program is running in\nimport datetime\ndatetime.date.today()   # today's date\n```\n\nRead more: [Python tutorial 10: The standard library](https://docs.python.org/3/tutorial/stdlib.html)",
+   "builds_on": [
+    "module"
+   ],
+   "confused_with": [],
+   "folder": "modules",
+   "met_in": "",
+   "playground": "",
+   "slug": "standard-library",
+   "term": "standard library"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "statements"
+   ],
+   "body": "One complete instruction that Python carries out, usually one line: an assignment, a call to print, an if.\n\n```python\nx = 5            # an assignment statement\nprint(x)         # a statement that calls a function\nif x > 3:        # an if statement: it includes the indented line below\n    print(\"big\")\n```\n\nA statement does something; an [[expression]] works out a value.\n\nRead more: [W3Schools: Statements](https://www.w3schools.com/python/python_statements.asp)",
+   "builds_on": [],
+   "confused_with": [
+    "expression"
+   ],
+   "folder": "syntax",
+   "met_in": "",
+   "playground": "",
+   "slug": "statement",
+   "term": "statement"
   },
   {
    "added": "2026-12-07",
@@ -428,8 +2223,161 @@
    "confused_with": [],
    "folder": "primitive types",
    "met_in": "W3Schools: Python Data Types",
+   "playground": "",
    "slug": "string",
    "term": "string"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "concatenation",
+    "concatenate"
+   ],
+   "body": "Joining strings end to end with `+`.\n\n```python\n\"py\" + \"thon\"        # 'python'\n\"ha\" * 3             # 'hahaha'\n\"Age: \" + str(30)    # 'Age: 30': numbers must be converted first\n\"Age: \" + 30         # TypeError, because a str and an int can't be added\n```\n\nAn [[f-string]] is usually easier: `f\"Age: {age}\"`.\n\nRead more: [W3Schools: Concatenate Strings](https://www.w3schools.com/python/python_strings_concatenate.asp)",
+   "builds_on": [
+    "string"
+   ],
+   "confused_with": [],
+   "folder": "primitive types",
+   "met_in": "",
+   "playground": "",
+   "slug": "string-concatenation",
+   "term": "string concatenation"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "string method",
+    "str methods"
+   ],
+   "body": "The [[method|methods]] every string has. Strings can't be changed, so each one gives back a new string (or another value) and leaves the original alone.\n\n```python\ns = \"  Hello World  \"\ns.strip()                  # 'Hello World'\ns.lower()                  # '  hello world  '\ns.replace(\"World\", \"Py\")   # '  Hello Py  '\n\"a,b,c\".split(\",\")         # ['a', 'b', 'c']\n\"-\".join([\"a\", \"b\"])       # 'a-b'\ns.strip().startswith(\"He\") # True\n```\n\nRead more: [W3Schools: String Methods](https://www.w3schools.com/python/python_strings_methods.asp) · [CS Circles 14: Methods](https://cscircles.cemc.uwaterloo.ca/14-methods/)",
+   "builds_on": [
+    "string",
+    "method"
+   ],
+   "confused_with": [],
+   "folder": "primitive types",
+   "met_in": "",
+   "playground": "",
+   "slug": "string-methods",
+   "term": "string methods"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "sum"
+   ],
+   "body": "A [[built-in function]] that adds up all the numbers in an iterable.\n\n```python\nsum([4, 7, 1])        # 12\nsum(range(1, 11))     # 55\nsum([0.1] * 10)       # 1.0: since Python 3.12, sum adds floats more carefully than a + loop\n```\n\nRead more: [W3Schools: Built-in Functions](https://www.w3schools.com/python/python_ref_functions.asp)",
+   "builds_on": [
+    "built-in function"
+   ],
+   "confused_with": [],
+   "folder": "functions",
+   "met_in": "",
+   "playground": "",
+   "slug": "sum",
+   "term": "sum()"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [],
+   "body": "The grammar rules of Python: where colons, brackets, quotes and indentation go. Break one and Python refuses to run the file at all, with a [[SyntaxError]].\n\n```python\nprint(\"hi\"     # SyntaxError, because the bracket is never closed\n```\n\nCorrect syntax only means Python can read the code. It can still do the wrong thing: that's a [[bug]].\n\nRead more: [W3Schools: Syntax](https://www.w3schools.com/python/python_syntax.asp)",
+   "builds_on": [],
+   "confused_with": [],
+   "folder": "syntax",
+   "met_in": "",
+   "playground": "",
+   "slug": "syntax",
+   "term": "syntax"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "syntax error",
+    "syntax errors"
+   ],
+   "body": "An error Python finds before running anything: the code breaks the [[syntax]] rules, so not even the first line runs.\n\n```python\nif x > 3        # SyntaxError, because the colon is missing\n    print(x)\n```\n\nRead more: [Python tutorial 8.1: Syntax errors](https://docs.python.org/3/tutorial/errors.html#syntax-errors) · [CS Circles 1E: Errors](https://cscircles.cemc.uwaterloo.ca/1e-errors/)",
+   "builds_on": [
+    "syntax"
+   ],
+   "confused_with": [
+    "exception"
+   ],
+   "folder": "errors",
+   "met_in": "",
+   "playground": "",
+   "slug": "syntaxerror",
+   "term": "SyntaxError"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "command line",
+    "console"
+   ],
+   "body": "A window where you type commands for the computer instead of clicking. You start Python programs from it. On a Mac it is the Terminal app; on Windows, PowerShell.\n\n```\npython3 hello.py     runs the script hello.py\npython3              opens the interactive shell (>>>)\n```\n\nRead more: [Python tutorial 2: Using the interpreter](https://docs.python.org/3/tutorial/interpreter.html)",
+   "builds_on": [],
+   "confused_with": [],
+   "folder": "running code",
+   "met_in": "",
+   "playground": "",
+   "slug": "terminal",
+   "term": "terminal"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "stack trace",
+    "error message"
+   ],
+   "body": "The report Python prints when an exception isn't caught. It lists the lines that were running, and its last line names the error and what went wrong.\n\n```\nTraceback (most recent call last):\n  File \"main.py\", line 4, in <module>\n    print(nums[5])\nIndexError: list index out of range\n```\n\nRead it from the bottom up: the last line says what went wrong, the lines above say where.\n\nRead more: [CS Circles 1E: Errors](https://cscircles.cemc.uwaterloo.ca/1e-errors/)",
+   "builds_on": [
+    "exception"
+   ],
+   "confused_with": [],
+   "folder": "errors",
+   "met_in": "",
+   "playground": "",
+   "slug": "traceback",
+   "term": "traceback"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "truthy",
+    "falsy",
+    "truthiness"
+   ],
+   "body": "Every value counts as True or False when used as a condition. The falsy ones are False, None, 0, 0.0 and empty collections like \"\", [] and {}; everything else is truthy.\n\n```python\nbool(0)        # False\nbool(\"\")       # False\nbool([])       # False\nbool(\"0\")      # True: a string with something in it\nitems = []\nif not items:\n    print(\"the list is empty\")\n```\n\nRead more: [Python tutorial 5.7: More on conditions](https://docs.python.org/3/tutorial/datastructures.html#more-on-conditions)",
+   "builds_on": [
+    "boolean",
+    "condition"
+   ],
+   "confused_with": [],
+   "folder": "control flow",
+   "met_in": "",
+   "playground": "",
+   "slug": "truthy-and-falsy",
+   "term": "truthy and falsy"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "try/except",
+    "try except",
+    "try finally",
+    "exception handling"
+   ],
+   "body": "Put code that might fail under try. If a matching exception happens, Python jumps to the except block instead of crashing.\n\n```python\ntext = \"abc\"\ntry:\n    n = int(text)\nexcept ValueError:\n    print(\"not a number\")    # runs\n    n = 0\nfinally:\n    print(\"checked\")         # finally runs either way\n```\n\nRead more: [Python tutorial 8.3: Handling exceptions](https://docs.python.org/3/tutorial/errors.html#handling-exceptions) · [W3Schools: Try...Except](https://www.w3schools.com/python/python_try_except.asp) · [PracticePython 40: Error Checking](https://practicepython.org/exercise/2022/07/17/40-error-checking.html)",
+   "builds_on": [
+    "exception"
+   ],
+   "confused_with": [],
+   "folder": "errors",
+   "met_in": "",
+   "playground": "",
+   "slug": "try-and-except",
+   "term": "try and except"
   },
   {
    "added": "2026-12-07",
@@ -443,21 +2391,198 @@
    ],
    "folder": "data structures",
    "met_in": "W3Schools: Python Data Types",
+   "playground": "",
    "slug": "tuple",
    "term": "tuple"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "casting",
+    "type casting",
+    "conversion"
+   ],
+   "body": "Turning a value of one type into another: int() makes an [[integer]], float() a [[float]], str() a [[string]].\n\n```python\nint(\"42\")       # 42\nfloat(\"3.5\")    # 3.5\nstr(7)          # '7'\nint(3.9)        # 3: cuts the decimals off, doesn't round\nint(\"hello\")    # ValueError, because \"hello\" isn't a number\n```\n\nRead more: [W3Schools: Casting](https://www.w3schools.com/python/python_casting.asp) · [CS Circles 4: Types](https://cscircles.cemc.uwaterloo.ca/4-types/)",
+   "builds_on": [
+    "data type"
+   ],
+   "confused_with": [],
+   "folder": "primitive types",
+   "met_in": "",
+   "playground": "",
+   "slug": "type-conversion",
+   "term": "type conversion"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "type error"
+   ],
+   "body": "Raised when an operation gets a value of the wrong type, like adding a number to a string.\n\n```python\n\"age: \" + 5     # TypeError, because a str and an int can't be added\nlen(42)         # TypeError, because an int has no length\n```\n\nRead more: [W3Schools: Built-in Exceptions](https://www.w3schools.com/python/python_ref_exceptions.asp)",
+   "builds_on": [
+    "exception",
+    "data type"
+   ],
+   "confused_with": [
+    "ValueError"
+   ],
+   "folder": "errors",
+   "met_in": "",
+   "playground": "",
+   "slug": "typeerror",
+   "term": "TypeError"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "tuple unpacking",
+    "multiple assignment",
+    "swap"
+   ],
+   "body": "Taking the items of a sequence and putting them into several variables at once.\n\n```python\nx, y = (3, 4)            # x is 3, y is 4\na, b = 1, 2\na, b = b, a              # swap: now a is 2 and b is 1\nfirst, *rest = [1, 2, 3] # first is 1, rest is [2, 3]\n```\n\nThe number of names must match the number of items, unless one of them has a *.\n\nRead more: [W3Schools: Unpack Tuples](https://www.w3schools.com/python/python_tuples_unpack.asp)",
+   "builds_on": [
+    "tuple",
+    "assignment"
+   ],
+   "confused_with": [],
+   "folder": "data structures",
+   "met_in": "",
+   "playground": "",
+   "slug": "unpacking",
+   "term": "unpacking"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "values"
+   ],
+   "body": "A single piece of data: a number, some text, a list, True. Every value has a [[data type]].\n\n```python\n5            # an int value\n\"five\"       # a str value\n[5, 5]       # a list value\nx = 5        # the variable x now refers to the value 5\n```\n\n[[variables|Variables]] are names; values are what they name.\n\nRead more: [CS Circles 1: Variables](https://cscircles.cemc.uwaterloo.ca/1-variables/)",
+   "builds_on": [
+    "data type"
+   ],
+   "confused_with": [],
+   "folder": "basics",
+   "met_in": "",
+   "playground": "",
+   "slug": "value",
+   "term": "value"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "value error"
+   ],
+   "body": "Raised when a value has the right type but can't be used, like turning \"hello\" into a number.\n\n```python\nint(\"hello\")       # ValueError, because \"hello\" isn't a whole number\n[1, 2].remove(5)   # ValueError, because 5 isn't in the list\n```\n\nRead more: [W3Schools: Built-in Exceptions](https://www.w3schools.com/python/python_ref_exceptions.asp)",
+   "builds_on": [
+    "exception"
+   ],
+   "confused_with": [
+    "TypeError"
+   ],
+   "folder": "errors",
+   "met_in": "",
+   "playground": "",
+   "slug": "valueerror",
+   "term": "ValueError"
   },
   {
    "added": "2026-12-06",
    "aliases": [
     "variable"
    ],
-   "body": "A variable in Python is a name that refers to a value (an object) stored in memory.\n\n```python\nx = 10       # x is the name, = is the assignment operator, 10 is the value\nx = \"ten\"    # you can reassign it, even to a different type\n```\n\nThere is no need to declare it first or say its type: Python works it out from the value ([[dynamic typing]]).",
+   "body": "A variable in Python is a name that refers to a value (an object) stored in memory.\n\n```python\nx = 10       # x is the name, = is the [[assignment|assignment operator]], 10 is the value\nx = \"ten\"    # you can reassign it, even to a different type\n```\n\nThere is no need to declare it first or say its type: Python works it out from the value ([[dynamic typing]]).",
    "builds_on": [],
    "confused_with": [],
    "folder": "basics",
    "met_in": "",
+   "playground": "",
    "slug": "variables",
    "term": "variables"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "venv",
+    "virtualenv"
+   ],
+   "body": "A private folder of installed packages for one project, so different projects can use different versions without clashing.\n\n```\npython3 -m venv .venv            make one\nsource .venv/bin/activate        use it (Mac and Linux)\n```\n\nRead more: [Python tutorial 12: Virtual environments](https://docs.python.org/3/tutorial/venv.html) · [W3Schools: VirtualEnv](https://www.w3schools.com/python/python_virtualenv.asp)",
+   "builds_on": [
+    "pip"
+   ],
+   "confused_with": [],
+   "folder": "modules",
+   "met_in": "",
+   "playground": "",
+   "slug": "virtual-environment",
+   "term": "virtual environment"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "while statement"
+   ],
+   "body": "Repeats its body as long as a [[condition]] stays True. The condition is checked before every round.\n\n```python\nn = 3\nwhile n > 0:\n    print(n)      # 3, 2, 1\n    n -= 1        # without this the loop never ends\nprint(\"liftoff\")\n```\n\nUse one when you don't know in advance how many rounds you need, like asking until the user types a valid number.\n\nRead more: [W3Schools: While Loops](https://www.w3schools.com/python/python_while_loops.asp) · [Python from Scratch 8: Iteration using while](https://open.cs.uwaterloo.ca/python-from-scratch/8/) · [CS Circles 7C: Loops](https://cscircles.cemc.uwaterloo.ca/7c-loops/)",
+   "builds_on": [
+    "loop",
+    "condition"
+   ],
+   "confused_with": [
+    "for loop"
+   ],
+   "folder": "control flow/loops",
+   "met_in": "",
+   "playground": "",
+   "slug": "while-loop",
+   "term": "while loop"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "context manager"
+   ],
+   "body": "Opens something, usually a file, for the indented block, and closes it automatically when the block ends, even if an error happens.\n\n```python\nwith open(\"notes.txt\") as f:\n    text = f.read()\n# here the file is already closed\n```\n\nRead more: [Python tutorial 7.2: Reading and writing files](https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files)",
+   "builds_on": [
+    "open()"
+   ],
+   "confused_with": [],
+   "folder": "files",
+   "met_in": "",
+   "playground": "",
+   "slug": "with-statement",
+   "term": "with statement"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "division by zero"
+   ],
+   "body": "Raised when you divide by zero, with /, // or %.\n\n```python\n10 / 0     # ZeroDivisionError: division by zero\n10 % 0     # ZeroDivisionError as well\n```\n\nRead more: [W3Schools: Built-in Exceptions](https://www.w3schools.com/python/python_ref_exceptions.asp)",
+   "builds_on": [
+    "exception",
+    "arithmetic operators"
+   ],
+   "confused_with": [],
+   "folder": "errors",
+   "met_in": "",
+   "playground": "",
+   "slug": "zerodivisionerror",
+   "term": "ZeroDivisionError"
+  },
+  {
+   "added": "2026-12-11",
+   "aliases": [
+    "zip"
+   ],
+   "body": "Walks through several iterables side by side, giving one item from each at a time.\n\n```python\nnames = [\"ana\", \"raj\"]\nages = [20, 22]\nfor name, age in zip(names, ages):\n    print(name, age)     # ana 20, then raj 22\n```\n\nIt stops at the end of the shortest one.\n\nRead more: [Python tutorial 5.6: Looping techniques](https://docs.python.org/3/tutorial/datastructures.html#looping-techniques)",
+   "builds_on": [
+    "for loop"
+   ],
+   "confused_with": [],
+   "folder": "control flow/loops",
+   "met_in": "",
+   "playground": "",
+   "slug": "zip",
+   "term": "zip()"
   }
  ]
 }

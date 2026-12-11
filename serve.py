@@ -105,6 +105,7 @@ def save_term(data):
     for key in build.LIST_FIELDS:
         term[key] = build.split_list(str(data.get(key) or ""))
     term["met_in"] = " ".join(str(data.get("met_in") or "").split())
+    term["playground"] = " ".join(str(data.get("playground") or "").split())
     term["added"] = build.read_term(old_path)["added"] or datetime.date.today().isoformat()
 
     new_path = os.path.join(directory, slug + ".md")

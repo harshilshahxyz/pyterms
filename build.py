@@ -19,7 +19,7 @@ ASSETS_DIR = os.path.join(ROOT, "assets")
 INDEX_FILE = os.path.join(ROOT, "index.html")
 
 LIST_FIELDS = ("aliases", "builds_on", "confused_with")
-TEXT_FIELDS = ("met_in", "added")
+TEXT_FIELDS = ("met_in", "added", "playground")
 
 
 def slugify(name):
@@ -111,22 +111,41 @@ def scan():
     return sorted(folders), terms, paths, warnings
 
 
+STAMP = re.compile(rb"\?v=\w*")
+STATIC_IMPORT = re.compile(r"""(\b(?:from|import)\s*['"]\./[\w.-]+\.js)(?:\?v=\w*)?(['"])""")
+
+
 def stamp_assets():
-    """Write a fingerprint of assets/ into index.html as ?v=... on the script and stylesheet.
+    """Write a fingerprint of assets/ into index.html as ?v=... on the script and stylesheet,
+    and onto every "from './x.js'" inside assets/*.js.
 
     Browsers keep copies of those files for a while. When any of them changes, the stamp
     changes too, so the page asks for the new files instead of mixing old and new ones.
+    Every module is then loaded under one address, so each runs once and is shared.
     """
     if not os.path.isdir(ASSETS_DIR) or not os.path.exists(INDEX_FILE):
         return
     digest = hashlib.sha1()
-    for name in sorted(os.listdir(ASSETS_DIR)):
-        path = os.path.join(ASSETS_DIR, name)
-        if os.path.isfile(path) and not name.startswith("."):
-            digest.update(name.encode("utf-8"))
-            with open(path, "rb") as f:
-                digest.update(f.read())
+    names = sorted(n for n in os.listdir(ASSETS_DIR) if os.path.isfile(os.path.join(ASSETS_DIR, n)) and not n.startswith("."))
+    for name in names:
+        with open(os.path.join(ASSETS_DIR, name), "rb") as f:
+            content = f.read()
+        digest.update(name.encode("utf-8"))
+        # The stamps themselves are left out, so writing them doesn't change the fingerprint.
+        digest.update(STAMP.sub(b"", content) if name.endswith(".js") else content)
     version = digest.hexdigest()[:8]
+
+    for name in names:
+        if not name.endswith(".js"):
+            continue
+        path = os.path.join(ASSETS_DIR, name)
+        with open(path, encoding="utf-8", newline="") as f:
+            text = f.read()
+        stamped = STATIC_IMPORT.sub(r"\g<1>?v=%s\g<2>" % version, text)
+        if stamped != text:
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                f.write(stamped)
+
     with open(INDEX_FILE, encoding="utf-8", newline="") as f:
         html = f.read()
     stamped = re.sub(r'(assets/[\w.-]+\.(?:js|css))(?:\?v=\w*)?"', r'\g<1>?v=%s"' % version, html)

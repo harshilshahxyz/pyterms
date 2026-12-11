@@ -11,5 +11,5 @@ The main built-in types: [[string]], [[integer]], [[float]], [[boolean]], [[list
 
 ```python
 type(3.14)     # <class 'float'>
-"5" + 5        # TypeError: can't add a str and an int
+"5" + 5        # TypeError, because a str and an int can't be added
 ```

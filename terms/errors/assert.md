@@ -1,5 +1,7 @@
 ---
 term: assert
+aliases: AssertionError
+builds_on: condition, exception
 added: 2026-12-07
 ---
 
